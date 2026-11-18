@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- 1. Metadatos: codificación, vista móvil, título y descripción -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy-Focus</title>
+    <meta name="description"
+        content="Cronometro Saludable Para Pausas Activas.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="assets/logo.png" type="image/svg+xml">
+
+    <!-- 2. Antes de pintar: marca que JS está activo y aplica el tema guardado (evita parpadeos) -->
+    <script>
+        document.documentElement.classList.replace('no-js', 'js');
+        let tema = null;
+        try { tema = localStorage.getItem('tema'); } catch (e) { /* almacenamiento bloqueado */ }
+        // Sin preferencia guardada, se respeta la del sistema operativo
+        if (!tema) tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = tema;
+    </script>
+
+    <!-- 3. Estilos y comportamiento en archivos externos (separación de responsabilidades) -->
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/main.js" defer></script>
+
+</head>
+
+<body>
+
+    <header>
+
+    </header>
+
+    <main>
+
+        <section>
+
+        </section>
+
+        <aside>
+
+        </aside>
+
+    </main>
+
+    <footer>
+
+    </footer>
+
+</body>
+
+</html>
