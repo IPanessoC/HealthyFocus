@@ -1,5 +1,5 @@
 /* ============================================================
-   cronometro — styles.css
+   cronometro, styles.css
    MOBILE-FIRST: la BASE es celular (1 columna).
    Tablet y escritorio SOLO SUMAN cambios con min-width.
    Breakpoints: 48rem tablet, 64rem escritorio,
@@ -678,6 +678,157 @@ kbd {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
   }
+}
+
+
+/* ============================================================
+   PAUSAS ACTIVAS: mismo sistema, mobile-first.
+   Modal con scroll interno si la imagen o el texto es mucho.
+   ============================================================ */
+.badge-pausa { background: #A7F3D0; color: #0A1128; }
+.badge-pausa .dot { background: #059669; box-shadow: 0 0 0 3px #D1FAE5; }
+
+.proxima-pausa {
+  margin: 0;
+  background: var(--bg);
+  border: 2px dashed var(--line);
+  padding: .625rem .875rem;
+  font-size: .8125rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Overlay de pausas: no se cierra con clic fuera, solo con
+   Terminar pausa, Posponer o Escape. Permite scroll. */
+.overlay-pausa {
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.modal-pausa {
+  margin: auto;
+  width: min(38rem, 100%);
+  max-height: min(90dvh, 46rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.pausa-eyebrow {
+  margin: 0;
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+  color: var(--blue);
+  text-transform: uppercase;
+}
+.app-shell.dark .pausa-eyebrow { color: var(--yellow); }
+.modal-pausa h2 { font-size: clamp(1.375rem, 5.5vw, 1.875rem); }
+.pausa-duracion {
+  margin: -.25rem 0 0;
+  font-weight: 700;
+  font-size: .875rem;
+  color: var(--muted);
+}
+.pausa-cuenta {
+  background: var(--yellow);
+  color: #0A1128;
+  border: 3px solid var(--line);
+  box-shadow: 5px 5px 0 var(--line);
+  padding: .875rem 1rem;
+  text-align: center;
+  display: grid;
+  gap: .25rem;
+}
+.app-shell.dark .pausa-cuenta { background: var(--yellow-soft); border-color: #FFFDF5; box-shadow: 5px 5px 0 #FFFDF5; }
+.pausa-cuenta-numero {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(2.5rem, 10vw, 3.5rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.pausa-cuenta-texto { margin: 0; font-size: .8125rem; font-weight: 700; line-height: 1.5; }
+.pausa-progreso {
+  height: 12px;
+  background: #FFFFFF;
+  border: 2px solid var(--line);
+  overflow: hidden;
+  margin-top: .375rem;
+}
+.pausa-barra {
+  height: 100%;
+  width: 0%;
+  background: var(--blue);
+  transition: width .25s linear;
+}
+.pausa-figura {
+  margin: 0;
+  background: #FFFFFF;
+  border: 3px solid var(--line);
+  padding: .75rem;
+  display: grid;
+  gap: .625rem;
+}
+.pausa-figura img {
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  object-fit: contain;
+  background: #FFFFFF;
+  display: block;
+}
+.pausa-figura figcaption {
+  font-size: .8125rem;
+  line-height: 1.5;
+  color: #3B4357;
+  text-align: center;
+}
+.pausa-pasos {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: .5rem;
+  font-size: .9375rem;
+  line-height: 1.6;
+}
+.pausa-nota {
+  margin: 0;
+  background: var(--yellow-soft);
+  color: #0A1128;
+  border: 3px solid var(--line);
+  padding: .75rem .875rem;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+.pausa-nota[hidden] { display: none; }
+.pausa-seguridad {
+  margin: 0;
+  background: #FEE2E2;
+  color: #7F1D1D;
+  border: 3px solid #7F1D1D;
+  padding: .75rem .875rem;
+  font-size: .8125rem;
+  line-height: 1.6;
+}
+.app-shell.dark .pausa-seguridad { background: #450A0A; color: #FECACA; border-color: #FECACA; }
+.pausa-ayuda { margin: 0; color: var(--muted); font-size: .8125rem; line-height: 1.5; text-align: center; }
+
+/* ============================================================
+   PAUSAS EN TABLET: 48rem
+   ============================================================ */
+@media (min-width: 48rem) {
+  .modal-pausa { width: min(40rem, 100%); padding: 1.5rem; }
+  .pausa-figura img { max-height: 300px; }
+  .pausa-cuenta-numero { font-size: 4rem; }
+}
+
+/* ============================================================
+   PAUSAS EN ESCRITORIO: 64rem
+   ============================================================ */
+@media (min-width: 64rem) {
+  .modal-pausa { width: min(42rem, 100%); }
+  .pausa-figura img { max-height: 340px; }
 }
 
 /* ---------- Accesibilidad ---------- */

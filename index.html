@@ -45,7 +45,7 @@
         <!-- NAV: Flexbox. Logo (reinicia) + acciones -->
         <header class="nav">
             <button type="button" class="btn btn-logo" id="btnLogo" title="Recargar página"
-                aria-label="Recargar página — cronometro">
+                aria-label="Recargar página, cronometro">
                 <span class="logo-icon" aria-hidden="true">⏱</span>
                 <span class="logo-word">cronometro</span>
             </button>
@@ -81,6 +81,9 @@
                     </div>
 
                     <div class="total-box" id="totalBox" aria-live="polite">0 S EN TOTAL</div>
+
+                    <p class="proxima-pausa" id="proximaPausa" aria-live="polite">Al iniciar, postura inicial. Luego,
+                        ciclo de 2 horas, sin reiniciar.</p>
 
                     <!-- CONTROLES: Flexbox. En móvil 1 columna, en tablet fila -->
                     <div class="controls">
@@ -171,8 +174,57 @@
                 </div>
             </div>
         </div>
+
+        <!-- MODAL PAUSAS: mismo tipo de modal, con scroll si el contenido es mucho -->
+        <div class="overlay overlay-pausa" id="overlayPausa" hidden>
+            <div class="modal modal-pausa" role="dialog" aria-modal="true" aria-labelledby="pausaTitulo"
+                aria-describedby="pausaDescripcion">
+                <div class="modal-head">
+                    <span class="modal-icon" aria-hidden="true">🧍</span>
+                    <button type="button" class="btn btn-modal-x" id="btnCerrarPausaX"
+                        aria-label="Terminar pausa antes">✕</button>
+                </div>
+
+                <p class="pausa-eyebrow" id="pausaEyebrow">Pausa activa . Ciclo de 2 horas</p>
+                <h2 id="pausaTitulo">Postura inicial</h2>
+                <p class="pausa-duracion" id="pausaDuracion">Duracion: 30 segundos</p>
+
+                <div class="pausa-cuenta" aria-live="polite">
+                    <p class="pausa-cuenta-numero" id="pausaCuenta">00:30</p>
+                    <p class="pausa-cuenta-texto">El cronometro esta en pausa. Se reanuda solo al terminar.</p>
+                    <div class="pausa-progreso" aria-hidden="true">
+                        <div class="pausa-barra" id="pausaBarra"></div>
+                    </div>
+                </div>
+
+                <figure class="pausa-figura">
+                    <img id="pausaImagen" src="assets/postura-inicial.png"
+                        alt="Persona sentada frente al computador con espalda recta y pies apoyados">
+                    <figcaption id="pausaImagenCaption">Pies apoyados, espalda recta, pantalla a la altura de los ojos
+                    </figcaption>
+                </figure>
+
+                <p class="modal-desc" id="pausaDescripcion"></p>
+
+                <ul class="pausa-pasos" id="pausaPasos"></ul>
+
+                <p class="pausa-nota" id="pausaNota" hidden></p>
+
+                <p class="pausa-seguridad"><strong>Senal para detenerte:</strong> Si aparece dolor en el pecho, mareo
+                    intenso, falta de aire que no cede al parar, vision borrosa o dolor articular fuerte, detente y
+                    busca atencion medica.</p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-cancel" id="btnPosponerPausa">Posponer 5 min</button>
+                    <button type="button" class="btn btn-confirm-close" id="btnTerminarPausa">Terminar pausa</button>
+                </div>
+                <p class="pausa-ayuda">Posponer solo retrasa esta pausa 5 minutos de trabajo. Terminar pausa la corta y
+                    reanuda el cronometro.</p>
+            </div>
+        </div>
     </div>
 
+    <script src="js/pausas.js" defer></script>
     <script src="js/main.js"></script>
 
 </body>

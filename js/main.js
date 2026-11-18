@@ -1,6 +1,12 @@
 /* ============================================================
-   cronometro — main.js
-   Vanilla JS. Misma lógica del prototipo V3:
+   cronometro, main.js
+   Vanilla JS. Misma lógica del prototipo V3.
+   Conectado con pausas.js solo con eventos:
+   - Emite cronometro:segundo cada segundo que corre.
+   - Escucha pausa:solicitar-pausa y pausa:solicitar-reanudar.
+   - Emite cronometro:reset cuando el ciclo vuelve a cero.
+   - Emite cronometro:inicio cuando se pulsa Iniciar desde cero.
+   ============================================================
    - Preciso con requestAnimationFrame + performance.now()
    - Solo actualiza el DOM cuando cambia el segundo
    - Total adaptativo: S / M / H
@@ -40,6 +46,7 @@ const ESTADOS = {
   running: 'Corriendo',
   paused: 'Pausado',
   stopped: 'Detenido',
+  pausa: 'En pausa',
 };
 
 // --- Estado ---
@@ -83,12 +90,14 @@ function render() {
   badgeTexto.textContent = ESTADOS[status];
   badge.className = `badge badge-${status}`;
 
-  const label = status === 'running' ? 'Pausar' : status === 'paused' ? 'Reanudar' : 'Iniciar';
+  const label = status === 'running' ? 'Pausar' : status === 'paused' ? 'Reanudar' : status === 'pausa' ? 'En pausa' : 'Iniciar';
   toggleTexto.textContent = label;
-  toggleIcon.textContent = status === 'running' ? '⏸' : '▶';
+  toggleIcon.textContent = status === 'running' || status === 'pausa' ? '⏸' : '▶';
 
-  // Parar solo tiene sentido si está corriendo o pausado
-  btnStop.disabled = status === 'ready' || status === 'stopped';
+  // Durante la pausa del PDF, los controles del cronometro quedan
+  // bloqueados: solo el modal de la pausa puede reanudar.
+  btnToggle.disabled = status === 'pausa';
+  btnStop.disabled = status === 'ready' || status === 'stopped' || status === 'pausa';
 }
 
 // --- Loop preciso ---
@@ -100,6 +109,9 @@ function tick() {
     lastSecond = seg;
     elapsed = actual;
     render();
+    window.dispatchEvent(new CustomEvent('cronometro:segundo', {
+      detail: { elapsedMs: elapsed, elapsedSec: seg, status },
+    }));
   }
   rafId = requestAnimationFrame(tick);
 }
@@ -114,6 +126,7 @@ function start() {
 }
 
 function toggle() {
+  if (status === 'pausa') return;
   if (status === 'running') {
     // Pausar: acumular lo que pasó
     baseElapsed += performance.now() - startAt;
@@ -127,13 +140,24 @@ function toggle() {
   } else if (status === 'ready' || status === 'stopped') {
     baseElapsed = 0;
     elapsed = 0;
+    window.dispatchEvent(new CustomEvent('cronometro:reset'));
     start();
+    // Al iniciar desde cero, pausas.js abre la postura inicial.
+    // No es reanudar desde Pausado, es un inicio nuevo.
+    window.dispatchEvent(new CustomEvent('cronometro:inicio'));
+    // Respaldo: si el evento se perdio y el cronometro siguio
+    // corriendo sin abrir la postura, llamarla directo.
+    // Si el evento ya la abrio, status es pausa y no hace nada.
+    if (status === 'running' && window.Pausas && typeof window.Pausas.abrirPosturaInicial === 'function') {
+      window.Pausas.abrirPosturaInicial();
+    }
     return;
   }
   render();
 }
 
 function stop() {
+  if (status === 'pausa') return;
   if (status === 'running') {
     baseElapsed += performance.now() - startAt;
     if (rafId) cancelAnimationFrame(rafId);
@@ -144,6 +168,25 @@ function stop() {
     render();
   }
 }
+
+// --- Pausas del PDF: pausar y reanudar desde pausas.js ---
+function pausarParaPausa() {
+  if (status !== 'running') return;
+  baseElapsed += performance.now() - startAt;
+  if (rafId) cancelAnimationFrame(rafId);
+  lastSecond = Math.floor(baseElapsed / 1000);
+  elapsed = baseElapsed;
+  status = 'pausa';
+  render();
+}
+
+function reanudarTrasPausa() {
+  if (status !== 'pausa') return;
+  start();
+}
+
+window.addEventListener('pausa:solicitar-pausa', pausarParaPausa);
+window.addEventListener('pausa:solicitar-reanudar', reanudarTrasPausa);
 
 // --- Logo: reiniciar como F5 ---
 function resetComoRecarga() {
@@ -156,6 +199,7 @@ function resetComoRecarga() {
   appShell.classList.remove('dark');
   closeModal();
   render();
+  window.dispatchEvent(new CustomEvent('cronometro:reset'));
 
   // Aviso temporal
   reloadNotice.hidden = false;
@@ -218,13 +262,20 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') closeModal();
     return;
   }
+  // Durante la pausa, Espacio y Enter no tocan el cronometro.
+  // Escape lo maneja pausas.js como Terminar pausa.
+  if (status === 'pausa') return;
   if (e.code === 'Space' || e.code === 'Enter') {
     const t = e.target;
-    // Si el foco está en un botón, dejamos que el botón haga su click
-    // y evitamos doble disparo, salvo que sea Espacio que hace scroll
+    // Si el foco esta en un boton o enlace, ese boton hace su clic
+    // nativo (Iniciar, Logo, Tema, Cerrar). No llamar a toggle aqui,
+    // o Enter en Logo abriria el cronometro en vez de reiniciar,
+    // y Enter en Cerrar lo iniciaria en vez de cerrar.
     if (t && (t.tagName === 'BUTTON' || t.tagName === 'A')) {
-      e.preventDefault();
-    } else if (e.code === 'Space') {
+      return;
+    }
+    // Solo cuando el foco esta en el cuerpo, Espacio o Enter inician.
+    if (e.code === 'Space') {
       e.preventDefault();
     }
     toggle();
