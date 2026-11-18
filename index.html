@@ -46,14 +46,14 @@
         <header class="nav">
             <button type="button" class="btn btn-logo" id="btnLogo" title="Recargar página"
                 aria-label="Recargar página, cronometro">
-                <span class="logo-icon" aria-hidden="true">⏱</span>
-                <span class="logo-word">cronometro</span>
+                <img class="logo-icon" aria-hidden="true" src="assets/logo.png" alt="⏱"></img>
+                <span class="logo-word">Healthy-Focus</span>
             </button>
 
             <div class="nav-actions">
                 <button type="button" class="btn btn-theme" id="btnTheme" aria-label="Cambiar tema">
-                    <span class="theme-icon theme-sun" aria-hidden="true">☀️</span>
-                    <span class="theme-icon theme-moon" aria-hidden="true">🌙</span>
+                    <img class="theme-icon theme-sun" aria-hidden="true" src="assets/sol.svg" alt="☀️"></img>
+                    <img class="theme-icon theme-moon" aria-hidden="true" src="assets/luna.svg" alt="🌙"></img>
                 </button>
                 <button type="button" class="btn btn-close" id="btnOpenModal">
                     <span aria-hidden="true">✕</span>
@@ -109,29 +109,37 @@
 
                     <section class="descripcion" id="descripcion" aria-labelledby="descripcion-title">
                         <span class="descripcion-eyebrow">DESCRIPCIÓN</span>
-                        <h2 id="descripcion-title">¿Qué es cronometro?</h2>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut
-                            labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                            laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
-                            voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Excepteur sint occaecat cupidatat
-                            non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                        <h2 id="descripcion-title">¿Qué es Healthy-Focus?</h2>
+                        <p>Es un cronometro de pausas activas para trabajar frente a la pantalla sin pasar horas
+                            seguidas en la misma postura. Mide tu tiempo de trabajo en HH:MM:SS, sin limite, y te avisa
+                            cuando toca moverte, ajustar la postura y descansar la vista. Tu sigues tu tarea, el
+                            cronometro se encarga de los avisos.</p>
+                        <p>Al pulsar Iniciar, primero aparece la postura inicial de 30 segundos. El cronometro queda en
+                            pausa durante cada pausa y se reanuda solo al terminar. El ciclo dura 2 horas y se repite
+                            sin reiniciar el cronometro: postura a los 0 y 15 minutos, micro pausa de 1 minuto a los 30,
+                            postura a los 45, micro pausa de 2 minutos a los 60, postura a los 75, pausa activa de 5
+                            minutos a los 90, postura a los 105 y pausa larga de 10 minutos a los 120. Despues vuelve a
+                            empezar en 135, 150, y asi sigue.</p>
+                        <p>Cada pausa trae imagen, pasos cortos, cuenta atras y barra de progreso. Puedes terminarla
+                            antes o, en la postura y en las micro pausas, posponerla 5 minutos de trabajo. Si aparece
+                            dolor en el pecho, mareo intenso, falta de aire que no cede al parar, vision borrosa o dolor
+                            articular fuerte, detente y busca atencion medica.</p>
 
                         <div class="descripcion-cards">
                             <article class="descripcion-card">
-                                <h3>Preciso</h3>
-                                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-                                    incididunt ut labore.</p>
+                                <h3>Pausas activas</h3>
+                                <p>Avisos para ponerte de pie, moverte, estirar y ajustar la postura, sin salir de tu
+                                    sesion.</p>
                             </article>
                             <article class="descripcion-card">
-                                <h3>Sin límite</h3>
-                                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-                                    incididunt ut labore.</p>
+                                <h3>Ciclo de 2 horas</h3>
+                                <p>El ciclo se repite solo, sin reiniciar el tiempo. Siempre sabes cual es la proxima
+                                    pausa y cuanto falta.</p>
                             </article>
                             <article class="descripcion-card">
-                                <h3>Minimalista</h3>
-                                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
-                                    incididunt ut labore.</p>
+                                <h3>Preciso y sin limite</h3>
+                                <p>Tiempo exacto en HH:MM:SS, con controles simples: Iniciar o Pausar con Espacio o
+                                    Enter, Parar y reiniciar con el logo.</p>
                             </article>
                         </div>
                     </section>
@@ -142,8 +150,8 @@
         <!-- FOOTER: Flexbox -->
         <footer class="footer">
             <div class="footer-left">
-                <span class="footer-mark" aria-hidden="true">⏱</span>
-                <strong>cronometro</strong>
+                <img class="logo-icon" aria-hidden="true" src="assets/logo.png" alt="⏱"></img>
+                <strong>Healthy-Focus</strong>
                 <span class="footer-tag">sin límite · preciso · minimalista</span>
             </div>
             <p class="footer-right">Espacio / Enter = Iniciar / Pausar • © 2026</p>
@@ -157,7 +165,7 @@
                     <button type="button" class="btn btn-modal-x" id="btnCloseModal"
                         aria-label="Cerrar modal">✕</button>
                 </div>
-                <h2 id="modal-title">¿Cerrar el cronómetro?</h2>
+                <h2 id="modal-title">¿Cerrar Healthy-Focus?</h2>
                 <p class="modal-desc">Esta acción cerrará la página web. Si cierras el cronómetro, se perderá el tiempo
                     actual y tendrás que empezar de nuevo al volver.</p>
 
