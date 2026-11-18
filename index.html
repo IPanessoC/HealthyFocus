@@ -6,10 +6,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Healthy-Focus</title>
-    <meta name="description"
-        content="Cronometro Saludable Para Pausas Activas.">
+    <meta name="description" content="Cronometro Saludable Para Pausas Activas.">
     <meta name="robots" content="noindex">
     <link rel="icon" href="assets/logo.png" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
     <!-- 2. Antes de pintar: marca que JS está activo y aplica el tema guardado (evita parpadeos) -->
     <script>
@@ -23,31 +27,153 @@
 
     <!-- 3. Estilos y comportamiento en archivos externos (separación de responsabilidades) -->
     <link rel="stylesheet" href="css/styles.css">
-    <script src="js/main.js" defer></script>
+
 
 </head>
 
 <body>
 
-    <header>
+    <div class="app-shell" id="appShell">
+        <!-- Fondo decorativo: 4 bloques de color, no interfiere con el contenido -->
+        <div class="color-blocks" aria-hidden="true">
+            <div class="block block-1"></div>
+            <div class="block block-2"></div>
+            <div class="block block-3"></div>
+            <div class="block block-4"></div>
+        </div>
 
-    </header>
+        <!-- NAV: Flexbox. Logo (reinicia) + acciones -->
+        <header class="nav">
+            <button type="button" class="btn btn-logo" id="btnLogo" title="Recargar página"
+                aria-label="Recargar página — cronometro">
+                <span class="logo-icon" aria-hidden="true">⏱</span>
+                <span class="logo-word">cronometro</span>
+            </button>
 
-    <main>
+            <div class="nav-actions">
+                <button type="button" class="btn btn-theme" id="btnTheme" aria-label="Cambiar tema">
+                    <span class="theme-icon theme-sun" aria-hidden="true">☀️</span>
+                    <span class="theme-icon theme-moon" aria-hidden="true">🌙</span>
+                </button>
+                <button type="button" class="btn btn-close" id="btnOpenModal">
+                    <span aria-hidden="true">✕</span>
+                    <span class="btn-close__texto">Cerrar</span>
+                </button>
+            </div>
+        </header>
 
-        <section>
+        <!-- MAIN: Grid. En móvil 1 columna, en escritorio 2 columnas -->
+        <main class="main">
+            <p class="reload-notice" id="reloadNotice" role="status" hidden>Cronómetro reiniciado</p>
 
-        </section>
+            <div class="contenido">
+                <!-- CARD: Grid -->
+                <section class="card" aria-label="Cronómetro">
+                    <div class="card-top">
+                        <span class="eyebrow"><span aria-hidden="true">⏱</span> CRONÓMETRO</span>
+                        <span class="badge badge-ready" id="badge" aria-live="polite"><span class="dot"
+                                aria-hidden="true"></span> <span id="badgeTexto">Listo</span></span>
+                    </div>
 
-        <aside>
+                    <div class="time-wrap">
+                        <p class="time" id="time" aria-label="Tiempo 00:00:00">00:00:00</p>
+                        <p class="time-hint">HH:MM:SS &nbsp;·&nbsp; SIN LÍMITE</p>
+                    </div>
 
-        </aside>
+                    <div class="total-box" id="totalBox" aria-live="polite">0 S EN TOTAL</div>
 
-    </main>
+                    <!-- CONTROLES: Flexbox. En móvil 1 columna, en tablet fila -->
+                    <div class="controls">
+                        <button type="button" class="btn btn-start" id="btnToggle">
+                            <span id="toggleIcon" aria-hidden="true">▶</span>
+                            <span id="toggleTexto">Iniciar</span>
+                        </button>
+                        <button type="button" class="btn btn-stop" id="btnStop" disabled>
+                            <span aria-hidden="true">■</span>
+                            <span>Parar</span>
+                        </button>
+                    </div>
 
-    <footer>
+                    <p class="shortcut-note">Pulsa <kbd>Espacio</kbd> o <kbd>Enter</kbd> para Iniciar / Pausar</p>
+                </section>
 
-    </footer>
+                <!-- LATERAL: scroll + descripción -->
+                <div class="contenido__lateral">
+                    <button type="button" class="scroll-hint" id="btnScroll">
+                        <span class="scroll-arrow" aria-hidden="true">↓</span>
+                        <span>Desliza para ver la descripción</span>
+                    </button>
+
+                    <section class="descripcion" id="descripcion" aria-labelledby="descripcion-title">
+                        <span class="descripcion-eyebrow">DESCRIPCIÓN</span>
+                        <h2 id="descripcion-title">¿Qué es cronometro?</h2>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut
+                            labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
+                            laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
+                            voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Excepteur sint occaecat cupidatat
+                            non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+
+                        <div class="descripcion-cards">
+                            <article class="descripcion-card">
+                                <h3>Preciso</h3>
+                                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+                                    incididunt ut labore.</p>
+                            </article>
+                            <article class="descripcion-card">
+                                <h3>Sin límite</h3>
+                                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+                                    incididunt ut labore.</p>
+                            </article>
+                            <article class="descripcion-card">
+                                <h3>Minimalista</h3>
+                                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+                                    incididunt ut labore.</p>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER: Flexbox -->
+        <footer class="footer">
+            <div class="footer-left">
+                <span class="footer-mark" aria-hidden="true">⏱</span>
+                <strong>cronometro</strong>
+                <span class="footer-tag">sin límite · preciso · minimalista</span>
+            </div>
+            <p class="footer-right">Espacio / Enter = Iniciar / Pausar • © 2026</p>
+        </footer>
+
+        <!-- MODAL: se abre con Cerrar -->
+        <div class="overlay" id="overlay" hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                <div class="modal-head">
+                    <span class="modal-icon" aria-hidden="true">⏱</span>
+                    <button type="button" class="btn btn-modal-x" id="btnCloseModal"
+                        aria-label="Cerrar modal">✕</button>
+                </div>
+                <h2 id="modal-title">¿Cerrar el cronómetro?</h2>
+                <p class="modal-desc">Esta acción cerrará la página web. Si cierras el cronómetro, se perderá el tiempo
+                    actual y tendrás que empezar de nuevo al volver.</p>
+
+                <div class="modal-actions" id="modalActions">
+                    <button type="button" class="btn btn-cancel" id="btnCancel">Cancelar</button>
+                    <button type="button" class="btn btn-confirm-close" id="btnConfirmClose">Sí, cerrar</button>
+                </div>
+
+                <div class="fallback" id="fallback" hidden>
+                    <strong>No se pudo cerrar automáticamente.</strong>
+                    <span>El navegador bloqueó el cierre. Puedes cerrar esta pestaña manualmente con Ctrl+W (o Cmd+W en
+                        Mac) o con el botón de tu navegador.</span>
+                    <button type="button" class="btn btn-cancel" id="btnFallback">Entendido, seguir aquí</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
 
 </body>
 
