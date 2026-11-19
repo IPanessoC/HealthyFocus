@@ -1,40 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" data-theme="light">
 
 <head>
-    <!-- 1. Metadatos: codificación, vista móvil, título y descripción -->
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Healthy-Focus</title>
-    <meta name="description" content="Cronometro Saludable Para Pausas Activas.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Healthy-Focus | Cronómetro de pausas activas</title>
+    <meta name="description"
+        content="Cronómetro saludable con pausas activas para trabajar frente a la pantalla sin descuidar la postura.">
     <meta name="robots" content="noindex">
-    <link rel="icon" href="assets/logo.png" type="image/svg+xml">
+    <meta name="theme-color" content="#FFFDF5">
+    <link rel="icon" href="assets/logo.png" type="image/png">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
-    <!-- 2. Antes de pintar: marca que JS está activo y aplica el tema guardado (evita parpadeos) -->
+    <!-- Aplica el tema guardado o el del sistema antes del primer renderizado -->
     <script>
-        document.documentElement.classList.replace('no-js', 'js');
-        let tema = null;
-        try { tema = localStorage.getItem('tema'); } catch (e) { /* almacenamiento bloqueado */ }
-        // Sin preferencia guardada, se respeta la del sistema operativo
-        if (!tema) tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = tema;
+        (function () {
+            var tema = null;
+            try { tema = localStorage.getItem('tema'); } catch (e) { /* Almacenamiento no disponible */ }
+            if (tema !== 'light' && tema !== 'dark') {
+                tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.dataset.theme = tema;
+        })();
     </script>
 
-    <!-- 3. Estilos y comportamiento en archivos externos (separación de responsabilidades) -->
     <link rel="stylesheet" href="css/styles.css">
 
-
+    <script src="js/pausas.js" defer></script>
+    <script src="js/main.js" defer></script>
 </head>
 
 <body>
-
     <div class="app-shell" id="appShell">
-        <!-- Fondo decorativo: 4 bloques de color, no interfiere con el contenido -->
         <div class="color-blocks" aria-hidden="true">
             <div class="block block-1"></div>
             <div class="block block-2"></div>
@@ -42,18 +44,18 @@
             <div class="block block-4"></div>
         </div>
 
-        <!-- NAV: Flexbox. Logo (reinicia) + acciones -->
         <header class="nav">
-            <button type="button" class="btn btn-logo" id="btnLogo" title="Recargar página"
-                aria-label="Recargar página, cronometro">
-                <img class="logo-icon" aria-hidden="true" src="assets/logo.png" alt="⏱"></img>
+            <button type="button" class="btn btn-logo" id="btnLogo" title="Reiniciar cronómetro"
+                aria-label="Reiniciar cronómetro Healthy-Focus">
+                <img class="logo-icon" src="assets/logo.png" alt="" width="38" height="38">
                 <span class="logo-word">Healthy-Focus</span>
             </button>
 
             <div class="nav-actions">
-                <button type="button" class="btn btn-theme" id="btnTheme" aria-label="Cambiar tema">
-                    <img class="theme-icon theme-sun" aria-hidden="true" src="assets/sol.svg" alt="☀️"></img>
-                    <img class="theme-icon theme-moon" aria-hidden="true" src="assets/luna.svg" alt="🌙"></img>
+                <button type="button" class="btn btn-theme" id="btnTheme" aria-label="Modo oscuro"
+                    aria-pressed="false">
+                    <img class="theme-icon theme-sun" src="assets/sol.svg" alt="" width="24" height="24">
+                    <img class="theme-icon theme-moon" src="assets/luna.svg" alt="" width="24" height="24">
                 </button>
                 <button type="button" class="btn btn-close" id="btnOpenModal">
                     <span aria-hidden="true">✕</span>
@@ -62,30 +64,32 @@
             </div>
         </header>
 
-        <!-- MAIN: Grid. En móvil 1 columna, en escritorio 2 columnas -->
         <main class="main">
-            <p class="reload-notice" id="reloadNotice" role="status" hidden>Cronómetro reiniciado</p>
+            <noscript>
+                <p class="reload-notice">Healthy-Focus requiere JavaScript para funcionar.</p>
+            </noscript>
+            <p class="reload-notice" id="reloadNotice" role="status"></p>
 
             <div class="contenido">
-                <!-- CARD: Grid -->
                 <section class="card" aria-label="Cronómetro">
                     <div class="card-top">
                         <span class="eyebrow"><span aria-hidden="true">⏱</span> CRONÓMETRO</span>
-                        <span class="badge badge-ready" id="badge" aria-live="polite"><span class="dot"
-                                aria-hidden="true"></span> <span id="badgeTexto">Listo</span></span>
+                        <span class="badge badge-ready" id="badge" aria-live="polite">
+                            <span class="dot" aria-hidden="true"></span>
+                            <span id="badgeTexto">Listo</span>
+                        </span>
                     </div>
 
                     <div class="time-wrap">
-                        <p class="time" id="time" aria-label="Tiempo 00:00:00">00:00:00</p>
+                        <p class="time" id="time" role="timer">00:00:00</p>
                         <p class="time-hint">HH:MM:SS &nbsp;·&nbsp; SIN LÍMITE</p>
                     </div>
 
-                    <div class="total-box" id="totalBox" aria-live="polite">0 S EN TOTAL</div>
+                    <div class="total-box" id="totalBox">0 S EN TOTAL</div>
 
-                    <p class="proxima-pausa" id="proximaPausa" aria-live="polite">Al iniciar, postura inicial. Luego,
-                        ciclo de 2 horas, sin reiniciar.</p>
+                    <p class="proxima-pausa" id="proximaPausa">Al iniciar, postura inicial. Luego, ciclo de 2 horas,
+                        sin reiniciar.</p>
 
-                    <!-- CONTROLES: Flexbox. En móvil 1 columna, en tablet fila -->
                     <div class="controls">
                         <button type="button" class="btn btn-start" id="btnToggle">
                             <span id="toggleIcon" aria-hidden="true">▶</span>
@@ -100,7 +104,6 @@
                     <p class="shortcut-note">Pulsa <kbd>Espacio</kbd> o <kbd>Enter</kbd> para Iniciar / Pausar</p>
                 </section>
 
-                <!-- LATERAL: scroll + descripción -->
                 <div class="contenido__lateral">
                     <button type="button" class="scroll-hint" id="btnScroll">
                         <span class="scroll-arrow" aria-hidden="true">↓</span>
@@ -110,34 +113,34 @@
                     <section class="descripcion" id="descripcion" aria-labelledby="descripcion-title">
                         <span class="descripcion-eyebrow">DESCRIPCIÓN</span>
                         <h2 id="descripcion-title">¿Qué es Healthy-Focus?</h2>
-                        <p>Es un cronometro de pausas activas para trabajar frente a la pantalla sin pasar horas
-                            seguidas en la misma postura. Mide tu tiempo de trabajo en HH:MM:SS, sin limite, y te avisa
-                            cuando toca moverte, ajustar la postura y descansar la vista. Tu sigues tu tarea, el
-                            cronometro se encarga de los avisos.</p>
-                        <p>Al pulsar Iniciar, primero aparece la postura inicial de 30 segundos. El cronometro queda en
+                        <p>Es un cronómetro de pausas activas para trabajar frente a la pantalla sin pasar horas
+                            seguidas en la misma postura. Mide tu tiempo de trabajo en HH:MM:SS, sin límite, y te avisa
+                            cuando toca moverte, ajustar la postura y descansar la vista. Tú sigues con tu tarea; el
+                            cronómetro se encarga de los avisos.</p>
+                        <p>Al pulsar Iniciar, primero aparece la postura inicial de 30 segundos. El cronómetro queda en
                             pausa durante cada pausa y se reanuda solo al terminar. El ciclo dura 2 horas y se repite
-                            sin reiniciar el cronometro: postura a los 0 y 15 minutos, micro pausa de 1 minuto a los 30,
-                            postura a los 45, micro pausa de 2 minutos a los 60, postura a los 75, pausa activa de 5
-                            minutos a los 90, postura a los 105 y pausa larga de 10 minutos a los 120. Despues vuelve a
-                            empezar en 135, 150, y asi sigue.</p>
-                        <p>Cada pausa trae imagen, pasos cortos, cuenta atras y barra de progreso. Puedes terminarla
-                            antes o, en la postura y en las micro pausas, posponerla 5 minutos de trabajo. Si aparece
-                            dolor en el pecho, mareo intenso, falta de aire que no cede al parar, vision borrosa o dolor
-                            articular fuerte, detente y busca atencion medica.</p>
+                            sin reiniciar el cronómetro: postura a los 0 y 15 minutos, micropausa de 1 minuto a los 30,
+                            postura a los 45, micropausa de 2 minutos a los 60, postura a los 75, pausa activa de 5
+                            minutos a los 90, postura a los 105 y pausa larga de 10 minutos a los 120. Después vuelve a
+                            empezar en 135, 150 y así sucesivamente.</p>
+                        <p>Cada pausa incluye imagen, pasos cortos, cuenta regresiva y barra de progreso. Puedes
+                            terminarla antes o, en la postura y en las micropausas, posponerla 5 minutos de trabajo. Si
+                            aparece dolor en el pecho, mareo intenso, falta de aire que no cede al parar, visión borrosa
+                            o dolor articular fuerte, detente y busca atención médica.</p>
 
                         <div class="descripcion-cards">
                             <article class="descripcion-card">
                                 <h3>Pausas activas</h3>
                                 <p>Avisos para ponerte de pie, moverte, estirar y ajustar la postura, sin salir de tu
-                                    sesion.</p>
+                                    sesión.</p>
                             </article>
                             <article class="descripcion-card">
                                 <h3>Ciclo de 2 horas</h3>
-                                <p>El ciclo se repite solo, sin reiniciar el tiempo. Siempre sabes cual es la proxima
-                                    pausa y cuanto falta.</p>
+                                <p>El ciclo se repite solo, sin reiniciar el tiempo. Siempre sabes cuál es la próxima
+                                    pausa y cuánto falta.</p>
                             </article>
                             <article class="descripcion-card">
-                                <h3>Preciso y sin limite</h3>
+                                <h3>Preciso y sin límite</h3>
                                 <p>Tiempo exacto en HH:MM:SS, con controles simples: Iniciar o Pausar con Espacio o
                                     Enter, Parar y reiniciar con el logo.</p>
                             </article>
@@ -147,94 +150,84 @@
             </div>
         </main>
 
-        <!-- FOOTER: Flexbox -->
         <footer class="footer">
             <div class="footer-left">
-                <img class="logo-icon" aria-hidden="true" src="assets/logo.png" alt="⏱"></img>
+                <img class="logo-icon" src="assets/logo.png" alt="" width="38" height="38">
                 <strong>Healthy-Focus</strong>
                 <span class="footer-tag">sin límite · preciso · minimalista</span>
             </div>
             <p class="footer-right">Espacio / Enter = Iniciar / Pausar • © 2026</p>
         </footer>
-
-        <!-- MODAL: se abre con Cerrar -->
-        <div class="overlay" id="overlay" hidden>
-            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-                <div class="modal-head">
-                    <span class="modal-icon" aria-hidden="true">⏱</span>
-                    <button type="button" class="btn btn-modal-x" id="btnCloseModal"
-                        aria-label="Cerrar modal">✕</button>
-                </div>
-                <h2 id="modal-title">¿Cerrar Healthy-Focus?</h2>
-                <p class="modal-desc">Esta acción cerrará la página web. Si cierras el cronómetro, se perderá el tiempo
-                    actual y tendrás que empezar de nuevo al volver.</p>
-
-                <div class="modal-actions" id="modalActions">
-                    <button type="button" class="btn btn-cancel" id="btnCancel">Cancelar</button>
-                    <button type="button" class="btn btn-confirm-close" id="btnConfirmClose">Sí, cerrar</button>
-                </div>
-
-                <div class="fallback" id="fallback" hidden>
-                    <strong>No se pudo cerrar automáticamente.</strong>
-                    <span>El navegador bloqueó el cierre. Puedes cerrar esta pestaña manualmente con Ctrl+W (o Cmd+W en
-                        Mac) o con el botón de tu navegador.</span>
-                    <button type="button" class="btn btn-cancel" id="btnFallback">Entendido, seguir aquí</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- MODAL PAUSAS: mismo tipo de modal, con scroll si el contenido es mucho -->
-        <div class="overlay overlay-pausa" id="overlayPausa" hidden>
-            <div class="modal modal-pausa" role="dialog" aria-modal="true" aria-labelledby="pausaTitulo"
-                aria-describedby="pausaDescripcion">
-                <div class="modal-head">
-                    <span class="modal-icon" aria-hidden="true">🧍</span>
-                    <button type="button" class="btn btn-modal-x" id="btnCerrarPausaX"
-                        aria-label="Terminar pausa antes">✕</button>
-                </div>
-
-                <p class="pausa-eyebrow" id="pausaEyebrow">Pausa activa . Ciclo de 2 horas</p>
-                <h2 id="pausaTitulo">Postura inicial</h2>
-                <p class="pausa-duracion" id="pausaDuracion">Duracion: 30 segundos</p>
-
-                <div class="pausa-cuenta" aria-live="polite">
-                    <p class="pausa-cuenta-numero" id="pausaCuenta">00:30</p>
-                    <p class="pausa-cuenta-texto">El cronometro esta en pausa. Se reanuda solo al terminar.</p>
-                    <div class="pausa-progreso" aria-hidden="true">
-                        <div class="pausa-barra" id="pausaBarra"></div>
-                    </div>
-                </div>
-
-                <figure class="pausa-figura">
-                    <img id="pausaImagen" src="assets/postura-inicial.png"
-                        alt="Persona sentada frente al computador con espalda recta y pies apoyados">
-                    <figcaption id="pausaImagenCaption">Pies apoyados, espalda recta, pantalla a la altura de los ojos
-                    </figcaption>
-                </figure>
-
-                <p class="modal-desc" id="pausaDescripcion"></p>
-
-                <ul class="pausa-pasos" id="pausaPasos"></ul>
-
-                <p class="pausa-nota" id="pausaNota" hidden></p>
-
-                <p class="pausa-seguridad"><strong>Senal para detenerte:</strong> Si aparece dolor en el pecho, mareo
-                    intenso, falta de aire que no cede al parar, vision borrosa o dolor articular fuerte, detente y
-                    busca atencion medica.</p>
-
-                <div class="modal-actions">
-                    <button type="button" class="btn btn-cancel" id="btnPosponerPausa">Posponer 5 min</button>
-                    <button type="button" class="btn btn-confirm-close" id="btnTerminarPausa">Terminar pausa</button>
-                </div>
-                <p class="pausa-ayuda">Posponer solo retrasa esta pausa 5 minutos de trabajo. Terminar pausa la corta y
-                    reanuda el cronometro.</p>
-            </div>
-        </div>
     </div>
 
-    <script src="js/pausas.js" defer></script>
-    <script src="js/main.js"></script>
+    <!-- Diálogo de confirmación de cierre -->
+    <dialog class="modal" id="modalCierre" aria-labelledby="modalCierreTitulo"
+        aria-describedby="modalCierreDescripcion">
+        <div class="modal-head">
+            <span class="modal-icon" aria-hidden="true">⏱</span>
+            <button type="button" class="btn btn-modal-x" id="btnCloseModal" aria-label="Cerrar ventana">✕</button>
+        </div>
+        <h2 id="modalCierreTitulo">¿Cerrar Healthy-Focus?</h2>
+        <p class="modal-desc" id="modalCierreDescripcion">Esta acción cerrará la página web. Si cierras el
+            cronómetro, se perderá el tiempo actual y tendrás que empezar de nuevo al volver.</p>
 
+        <div class="modal-actions" id="modalActions">
+            <button type="button" class="btn btn-cancel" id="btnCancel" autofocus>Cancelar</button>
+            <button type="button" class="btn btn-confirm-close" id="btnConfirmClose">Sí, cerrar</button>
+        </div>
+
+        <div class="fallback" id="fallback" role="alert" hidden>
+            <strong>No se pudo cerrar automáticamente.</strong>
+            <span>El navegador bloqueó el cierre. Puedes cerrar esta pestaña manualmente con Ctrl+W (o Cmd+W en Mac)
+                o con el botón de tu navegador.</span>
+            <button type="button" class="btn btn-cancel" id="btnFallback">Entendido, seguir aquí</button>
+        </div>
+    </dialog>
+
+    <!-- Diálogo de pausa activa -->
+    <dialog class="modal modal-pausa" id="modalPausa" aria-labelledby="pausaTitulo"
+        aria-describedby="pausaDescripcion">
+        <div class="modal-head">
+            <span class="modal-icon" aria-hidden="true">🧍</span>
+            <button type="button" class="btn btn-modal-x" id="btnCerrarPausaX"
+                aria-label="Terminar pausa antes">✕</button>
+        </div>
+
+        <p class="pausa-eyebrow">Pausa activa · Ciclo de 2 horas</p>
+        <h2 id="pausaTitulo">Pausa activa</h2>
+        <p class="pausa-duracion" id="pausaDuracion"></p>
+
+        <div class="pausa-cuenta">
+            <p class="pausa-cuenta-numero" id="pausaCuenta">00:00</p>
+            <p class="pausa-cuenta-texto">El cronómetro está en pausa. Se reanuda solo al terminar.</p>
+            <div class="pausa-progreso" aria-hidden="true">
+                <div class="pausa-barra" id="pausaBarra"></div>
+            </div>
+        </div>
+
+        <figure class="pausa-figura">
+            <img id="pausaImagen" src="assets/postura-inicial.png" decoding="async"
+                alt="Persona sentada frente al computador con la espalda recta y los pies apoyados">
+            <figcaption id="pausaImagenCaption"></figcaption>
+        </figure>
+
+        <p class="modal-desc" id="pausaDescripcion"></p>
+
+        <ul class="pausa-pasos" id="pausaPasos"></ul>
+
+        <p class="pausa-nota" id="pausaNota" hidden></p>
+
+        <p class="pausa-seguridad"><strong>Señal para detenerte:</strong> si aparece dolor en el pecho, mareo
+            intenso, falta de aire que no cede al parar, visión borrosa o dolor articular fuerte, detente y busca
+            atención médica.</p>
+
+        <div class="modal-actions">
+            <button type="button" class="btn btn-cancel" id="btnPosponerPausa">Posponer 5 min</button>
+            <button type="button" class="btn btn-confirm-close" id="btnTerminarPausa" autofocus>Terminar
+                pausa</button>
+        </div>
+        <p class="pausa-ayuda" id="pausaAyuda"></p>
+    </dialog>
 </body>
 
 </html>

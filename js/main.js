@@ -1,291 +1,321 @@
-/* ============================================================
-   cronometro, main.js
-   Vanilla JS. Misma lógica del prototipo V3.
-   Conectado con pausas.js solo con eventos:
-   - Emite cronometro:segundo cada segundo que corre.
-   - Escucha pausa:solicitar-pausa y pausa:solicitar-reanudar.
-   - Emite cronometro:reset cuando el ciclo vuelve a cero.
-   - Emite cronometro:inicio cuando se pulsa Iniciar desde cero.
-   ============================================================
-   - Preciso con requestAnimationFrame + performance.now()
-   - Solo actualiza el DOM cuando cambia el segundo
-   - Total adaptativo: S / M / H
-   - Espacio / Enter = Iniciar / Pausar
-   - Logo = reiniciar (como F5, sin recargar la pestaña)
-   - Tema claro / oscuro
-   - Modal de cierre con fallback si el navegador bloquea window.close()
-   ============================================================ */
+/**
+ * Healthy-Focus · Cronómetro
+ *
+ * Controla el estado del cronómetro, el tema visual y el diálogo de cierre.
+ * Se comunica con pausas.js exclusivamente mediante eventos del window:
+ *
+ *   Emitidos
+ *     - cronometro:segundo  Cada segundo completo con el cronómetro en marcha.
+ *     - cronometro:inicio   Al pulsar Iniciar desde cero.
+ *     - cronometro:reset    Al iniciar desde cero o al reiniciar con el logo.
+ *
+ *   Escuchados
+ *     - pausa:solicitar-pausa      Detiene el cronómetro mientras dura una pausa.
+ *     - pausa:solicitar-reanudar   Reanuda el cronómetro al terminar la pausa.
+ *
+ * Detalles de implementación:
+ *   - El tiempo se calcula con performance.now() (reloj monótono), por lo que
+ *     no depende de la frecuencia del temporizador ni del reloj del sistema.
+ *   - El DOM solo se actualiza cuando cambia el segundo.
+ */
+(() => {
+  'use strict';
 
-const $ = (id) => document.getElementById(id);
+  const CLAVE_TEMA = 'tema';
+  const COLOR_TEMA = { light: '#FFFDF5', dark: '#0F1B33' };
+  const INTERVALO_MS = 100;
+  const AVISO_MS = 2000;
+  const ESPERA_CIERRE_MS = 450;
 
-const appShell = $('appShell');
-const timeEl = $('time');
-const totalBox = $('totalBox');
-const badge = $('badge');
-const badgeTexto = $('badgeTexto');
-const btnToggle = $('btnToggle');
-const toggleIcon = $('toggleIcon');
-const toggleTexto = $('toggleTexto');
-const btnStop = $('btnStop');
-const btnLogo = $('btnLogo');
-const btnTheme = $('btnTheme');
-const btnOpenModal = $('btnOpenModal');
-const btnCloseModal = $('btnCloseModal');
-const btnCancel = $('btnCancel');
-const btnConfirmClose = $('btnConfirmClose');
-const btnFallback = $('btnFallback');
-const overlay = $('overlay');
-const modalActions = $('modalActions');
-const fallback = $('fallback');
-const reloadNotice = $('reloadNotice');
-const btnScroll = $('btnScroll');
-const descripcion = $('descripcion');
+  const ESTADOS = {
+    ready: 'Listo',
+    running: 'Corriendo',
+    paused: 'Pausado',
+    stopped: 'Detenido',
+    pausa: 'En pausa',
+  };
 
-const ESTADOS = {
-  ready: 'Listo',
-  running: 'Corriendo',
-  paused: 'Pausado',
-  stopped: 'Detenido',
-  pausa: 'En pausa',
-};
+  const $ = (id) => document.getElementById(id);
 
-// --- Estado ---
-let status = 'ready'; // ready | running | paused | stopped
-let isDark = false;
-let isModalOpen = false;
-let elapsed = 0; // ms mostrados
+  const root = document.documentElement;
+  const timeEl = $('time');
+  const totalBox = $('totalBox');
+  const badge = $('badge');
+  const badgeTexto = $('badgeTexto');
+  const btnToggle = $('btnToggle');
+  const toggleIcon = $('toggleIcon');
+  const toggleTexto = $('toggleTexto');
+  const btnStop = $('btnStop');
+  const btnLogo = $('btnLogo');
+  const btnTheme = $('btnTheme');
+  const btnOpenModal = $('btnOpenModal');
+  const btnCloseModal = $('btnCloseModal');
+  const btnCancel = $('btnCancel');
+  const btnConfirmClose = $('btnConfirmClose');
+  const btnFallback = $('btnFallback');
+  const modalCierre = $('modalCierre');
+  const modalActions = $('modalActions');
+  const fallback = $('fallback');
+  const reloadNotice = $('reloadNotice');
+  const btnScroll = $('btnScroll');
+  const descripcion = $('descripcion');
+  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
 
-// Refs para el cálculo preciso (como en el prototipo)
-let baseElapsed = 0; // ms acumulados antes del último start
-let startAt = 0; // performance.now() del último start
-let rafId = null;
-let lastSecond = -1;
-let noticeTimer = null;
+  /* ------------------------------------------------------------------
+     Estado
+     status: ready | running | paused | stopped | pausa
+     ------------------------------------------------------------------ */
+  let status = 'ready';
+  let elapsed = 0; // Milisegundos mostrados en pantalla.
+  let baseElapsed = 0; // Milisegundos acumulados antes del último inicio.
+  let startAt = 0; // Valor de performance.now() en el último inicio.
+  let lastSecond = -1;
+  let intervalId = null;
+  let noticeTimer = null;
 
-// --- Formato ---
-const pad2 = (n) => String(n).padStart(2, '0');
+  /* ------------------------------------------------------------------
+     Formato
+     ------------------------------------------------------------------ */
+  const pad2 = (n) => String(n).padStart(2, '0');
 
-function formatTime(ms) {
-  const totalSeg = Math.floor(ms / 1000);
-  const s = totalSeg % 60;
-  const m = Math.floor(totalSeg / 60) % 60;
-  const h = Math.floor(totalSeg / 3600);
-  return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
-}
+  function formatTime(ms) {
+    const totalSeg = Math.floor(ms / 1000);
+    const s = totalSeg % 60;
+    const m = Math.floor(totalSeg / 60) % 60;
+    const h = Math.floor(totalSeg / 3600);
+    return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+  }
 
-function formatTotal(ms) {
-  const totalSeg = Math.floor(ms / 1000);
-  if (totalSeg < 60) return `${totalSeg} S EN TOTAL`;
-  if (totalSeg < 3600) return `${Math.floor(totalSeg / 60)} M EN TOTAL`;
-  return `${Math.floor(totalSeg / 3600)} H EN TOTAL`;
-}
+  function formatTotal(ms) {
+    const totalSeg = Math.floor(ms / 1000);
+    if (totalSeg < 60) return `${totalSeg} S EN TOTAL`;
+    if (totalSeg < 3600) return `${Math.floor(totalSeg / 60)} M EN TOTAL`;
+    return `${Math.floor(totalSeg / 3600)} H EN TOTAL`;
+  }
 
-// --- Render ---
-function render() {
-  const texto = formatTime(elapsed);
-  timeEl.textContent = texto;
-  timeEl.setAttribute('aria-label', `Tiempo ${texto}`);
-  totalBox.textContent = formatTotal(elapsed);
+  /* ------------------------------------------------------------------
+     Renderizado
+     ------------------------------------------------------------------ */
+  function render() {
+    timeEl.textContent = formatTime(elapsed);
+    totalBox.textContent = formatTotal(elapsed);
 
-  badgeTexto.textContent = ESTADOS[status];
-  badge.className = `badge badge-${status}`;
+    badgeTexto.textContent = ESTADOS[status];
+    badge.className = `badge badge-${status}`;
 
-  const label = status === 'running' ? 'Pausar' : status === 'paused' ? 'Reanudar' : status === 'pausa' ? 'En pausa' : 'Iniciar';
-  toggleTexto.textContent = label;
-  toggleIcon.textContent = status === 'running' || status === 'pausa' ? '⏸' : '▶';
+    const etiquetas = { running: 'Pausar', paused: 'Reanudar', pausa: 'En pausa' };
+    toggleTexto.textContent = etiquetas[status] ?? 'Iniciar';
+    toggleIcon.textContent = status === 'running' || status === 'pausa' ? '⏸' : '▶';
 
-  // Durante la pausa del PDF, los controles del cronometro quedan
-  // bloqueados: solo el modal de la pausa puede reanudar.
-  btnToggle.disabled = status === 'pausa';
-  btnStop.disabled = status === 'ready' || status === 'stopped' || status === 'pausa';
-}
+    // Durante una pausa activa solo su diálogo puede reanudar el cronómetro.
+    btnToggle.disabled = status === 'pausa';
+    btnStop.disabled = status === 'ready' || status === 'stopped' || status === 'pausa';
+  }
 
-// --- Loop preciso ---
-function tick() {
-  const ahora = performance.now();
-  const actual = baseElapsed + (ahora - startAt);
-  const seg = Math.floor(actual / 1000);
-  if (seg !== lastSecond) {
+  /* ------------------------------------------------------------------
+     Control del tiempo
+     ------------------------------------------------------------------ */
+  function detenerLoop() {
+    if (intervalId === null) return;
+    clearInterval(intervalId);
+    intervalId = null;
+  }
+
+  function tick() {
+    if (status !== 'running') return;
+
+    const actual = baseElapsed + (performance.now() - startAt);
+    const seg = Math.floor(actual / 1000);
+    if (seg === lastSecond) return;
+
     lastSecond = seg;
     elapsed = actual;
     render();
     window.dispatchEvent(new CustomEvent('cronometro:segundo', {
-      detail: { elapsedMs: elapsed, elapsedSec: seg, status },
+      detail: { elapsedMs: actual, elapsedSec: seg, status },
     }));
   }
-  rafId = requestAnimationFrame(tick);
-}
 
-function start() {
-  startAt = performance.now();
-  lastSecond = Math.floor(baseElapsed / 1000);
-  status = 'running';
-  if (rafId) cancelAnimationFrame(rafId);
-  rafId = requestAnimationFrame(tick);
-  render();
-}
-
-function toggle() {
-  if (status === 'pausa') return;
-  if (status === 'running') {
-    // Pausar: acumular lo que pasó
-    baseElapsed += performance.now() - startAt;
-    if (rafId) cancelAnimationFrame(rafId);
+  function start() {
+    startAt = performance.now();
     lastSecond = Math.floor(baseElapsed / 1000);
+    status = 'running';
+    detenerLoop();
+    intervalId = setInterval(tick, INTERVALO_MS);
+    render();
+  }
+
+  /** Suma el tiempo transcurrido desde el último inicio y detiene el temporizador. */
+  function acumular() {
+    baseElapsed += performance.now() - startAt;
     elapsed = baseElapsed;
-    status = 'paused';
-  } else if (status === 'paused') {
-    start();
-    return;
-  } else if (status === 'ready' || status === 'stopped') {
+    lastSecond = Math.floor(baseElapsed / 1000);
+    detenerLoop();
+  }
+
+  function iniciarDesdeCero() {
     baseElapsed = 0;
     elapsed = 0;
     window.dispatchEvent(new CustomEvent('cronometro:reset'));
     start();
-    // Al iniciar desde cero, pausas.js abre la postura inicial.
-    // No es reanudar desde Pausado, es un inicio nuevo.
     window.dispatchEvent(new CustomEvent('cronometro:inicio'));
-    // Respaldo: si el evento se perdio y el cronometro siguio
-    // corriendo sin abrir la postura, llamarla directo.
-    // Si el evento ya la abrio, status es pausa y no hace nada.
-    if (status === 'running' && window.Pausas && typeof window.Pausas.abrirPosturaInicial === 'function') {
-      window.Pausas.abrirPosturaInicial();
-    }
-    return;
   }
-  render();
-}
 
-function stop() {
-  if (status === 'pausa') return;
-  if (status === 'running') {
-    baseElapsed += performance.now() - startAt;
-    if (rafId) cancelAnimationFrame(rafId);
-    elapsed = baseElapsed;
+  function toggle() {
+    switch (status) {
+      case 'running':
+        acumular();
+        status = 'paused';
+        render();
+        break;
+      case 'paused':
+        start();
+        break;
+      case 'ready':
+      case 'stopped':
+        iniciarDesdeCero();
+        break;
+      default:
+        break;
+    }
   }
-  if (status === 'running' || status === 'paused') {
+
+  function stop() {
+    if (status === 'running') {
+      acumular();
+    } else if (status !== 'paused') {
+      return;
+    }
     status = 'stopped';
     render();
   }
-}
 
-// --- Pausas del PDF: pausar y reanudar desde pausas.js ---
-function pausarParaPausa() {
-  if (status !== 'running') return;
-  baseElapsed += performance.now() - startAt;
-  if (rafId) cancelAnimationFrame(rafId);
-  lastSecond = Math.floor(baseElapsed / 1000);
-  elapsed = baseElapsed;
-  status = 'pausa';
-  render();
-}
+  /* ------------------------------------------------------------------
+     Integración con pausas.js
+     ------------------------------------------------------------------ */
+  window.addEventListener('pausa:solicitar-pausa', () => {
+    if (status !== 'running') return;
+    acumular();
+    status = 'pausa';
+    render();
+  });
 
-function reanudarTrasPausa() {
-  if (status !== 'pausa') return;
-  start();
-}
+  window.addEventListener('pausa:solicitar-reanudar', () => {
+    if (status !== 'pausa') return;
+    start();
+  });
 
-window.addEventListener('pausa:solicitar-pausa', pausarParaPausa);
-window.addEventListener('pausa:solicitar-reanudar', reanudarTrasPausa);
+  // Al volver a la pestaña se comprueba el tiempo sin esperar al siguiente ciclo.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) tick();
+  });
 
-// --- Logo: reiniciar como F5 ---
-function resetComoRecarga() {
-  if (rafId) cancelAnimationFrame(rafId);
-  baseElapsed = 0;
-  elapsed = 0;
-  lastSecond = -1;
-  status = 'ready';
-  isDark = false;
-  appShell.classList.remove('dark');
-  closeModal();
-  render();
-  window.dispatchEvent(new CustomEvent('cronometro:reset'));
-
-  // Aviso temporal
-  reloadNotice.hidden = false;
-  if (noticeTimer) clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => { reloadNotice.hidden = true; }, 2000);
-}
-
-// --- Modal ---
-function openModal() {
-  isModalOpen = true;
-  fallback.hidden = true;
-  modalActions.hidden = false;
-  overlay.hidden = false;
-  btnCloseModal.focus();
-}
-
-function closeModal() {
-  isModalOpen = false;
-  overlay.hidden = true;
-  fallback.hidden = true;
-  modalActions.hidden = false;
-}
-
-function confirmClose() {
-  window.close();
-  // Si el navegador bloquea el cierre, a los 450ms mostramos el fallback
-  setTimeout(() => {
-    modalActions.hidden = true;
-    fallback.hidden = false;
-  }, 450);
-}
-
-// --- Eventos ---
-btnToggle.addEventListener('click', toggle);
-btnStop.addEventListener('click', stop);
-btnLogo.addEventListener('click', resetComoRecarga);
-btnTheme.addEventListener('click', () => {
-  isDark = !isDark;
-  appShell.classList.toggle('dark', isDark);
-});
-
-btnOpenModal.addEventListener('click', openModal);
-btnCloseModal.addEventListener('click', closeModal);
-btnCancel.addEventListener('click', closeModal);
-btnFallback.addEventListener('click', closeModal);
-btnConfirmClose.addEventListener('click', confirmClose);
-
-// Clic fuera del modal lo cierra
-overlay.addEventListener('click', (e) => {
-  if (e.target === overlay) closeModal();
-});
-
-btnScroll.addEventListener('click', () => {
-  descripcion.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
-
-// Teclado: Espacio / Enter = Iniciar / Pausar, Escape cierra modal
-window.addEventListener('keydown', (e) => {
-  if (isModalOpen) {
-    if (e.code === 'Escape') closeModal();
-    return;
+  /* ------------------------------------------------------------------
+     Reinicio
+     ------------------------------------------------------------------ */
+  function mostrarAviso(texto) {
+    reloadNotice.textContent = texto;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { reloadNotice.textContent = ''; }, AVISO_MS);
   }
-  // Durante la pausa, Espacio y Enter no tocan el cronometro.
-  // Escape lo maneja pausas.js como Terminar pausa.
-  if (status === 'pausa') return;
-  if (e.code === 'Space' || e.code === 'Enter') {
-    const t = e.target;
-    // Si el foco esta en un boton o enlace, ese boton hace su clic
-    // nativo (Iniciar, Logo, Tema, Cerrar). No llamar a toggle aqui,
-    // o Enter en Logo abriria el cronometro en vez de reiniciar,
-    // y Enter en Cerrar lo iniciaria en vez de cerrar.
-    if (t && (t.tagName === 'BUTTON' || t.tagName === 'A')) {
-      return;
+
+  function reiniciar() {
+    detenerLoop();
+    baseElapsed = 0;
+    elapsed = 0;
+    lastSecond = -1;
+    status = 'ready';
+    cerrarModalCierre();
+    render();
+    window.dispatchEvent(new CustomEvent('cronometro:reset'));
+    mostrarAviso('Cronómetro reiniciado');
+  }
+
+  /* ------------------------------------------------------------------
+     Tema visual
+     ------------------------------------------------------------------ */
+  function aplicarTema(tema, persistir) {
+    root.dataset.theme = tema;
+    btnTheme.setAttribute('aria-pressed', String(tema === 'dark'));
+    if (metaThemeColor) metaThemeColor.setAttribute('content', COLOR_TEMA[tema]);
+
+    if (!persistir) return;
+    try {
+      localStorage.setItem(CLAVE_TEMA, tema);
+    } catch {
+      // Almacenamiento no disponible: el tema solo aplica a esta sesión.
     }
-    // Solo cuando el foco esta en el cuerpo, Espacio o Enter inician.
-    if (e.code === 'Space') {
-      e.preventDefault();
-    }
+  }
+
+  /* ------------------------------------------------------------------
+     Diálogo de cierre
+     ------------------------------------------------------------------ */
+  function abrirModalCierre() {
+    fallback.hidden = true;
+    modalActions.hidden = false;
+    if (!modalCierre.open) modalCierre.showModal();
+  }
+
+  function cerrarModalCierre() {
+    if (modalCierre.open) modalCierre.close();
+  }
+
+  function confirmarCierre() {
+    window.close();
+    // Si el navegador bloquea window.close(), se muestra una alternativa manual.
+    setTimeout(() => {
+      modalActions.hidden = true;
+      fallback.hidden = false;
+    }, ESPERA_CIERRE_MS);
+  }
+
+  // Un clic sobre el fondo (::backdrop) se registra con el propio diálogo como destino.
+  modalCierre.addEventListener('click', (e) => {
+    if (e.target !== modalCierre) return;
+    const r = modalCierre.getBoundingClientRect();
+    const dentro = e.clientX >= r.left && e.clientX <= r.right
+      && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!dentro) cerrarModalCierre();
+  });
+
+  /* ------------------------------------------------------------------
+     Eventos de la interfaz
+     ------------------------------------------------------------------ */
+  btnToggle.addEventListener('click', toggle);
+  btnStop.addEventListener('click', stop);
+  btnLogo.addEventListener('click', reiniciar);
+  btnTheme.addEventListener('click', () => {
+    aplicarTema(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+  });
+
+  btnOpenModal.addEventListener('click', abrirModalCierre);
+  btnCloseModal.addEventListener('click', cerrarModalCierre);
+  btnCancel.addEventListener('click', cerrarModalCierre);
+  btnFallback.addEventListener('click', cerrarModalCierre);
+  btnConfirmClose.addEventListener('click', confirmarCierre);
+
+  // El desplazamiento respeta prefers-reduced-motion mediante la regla CSS scroll-behavior.
+  btnScroll.addEventListener('click', () => {
+    descripcion.scrollIntoView({ block: 'start' });
+  });
+
+  // Espacio o Enter alternan Iniciar / Pausar cuando el foco no está en un control.
+  window.addEventListener('keydown', (e) => {
+    const esTeclaDeControl = e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter';
+    if (!esTeclaDeControl || e.defaultPrevented || e.repeat) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (status === 'pausa' || document.querySelector('dialog[open]')) return;
+
+    // Los controles nativos gestionan su propio clic con estas teclas.
+    if (e.target instanceof Element && e.target.closest('button, a, input, select, textarea, summary')) return;
+
+    if (e.code === 'Space') e.preventDefault();
     toggle();
-  }
-});
+  });
 
-// Limpieza al salir
-window.addEventListener('beforeunload', () => {
-  if (rafId) cancelAnimationFrame(rafId);
-});
-
-// Estado inicial
-render();
+  /* ------------------------------------------------------------------
+     Inicialización
+     ------------------------------------------------------------------ */
+  aplicarTema(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
+  render();
+})();
