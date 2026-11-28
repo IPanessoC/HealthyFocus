@@ -12,6 +12,7 @@
  *   Emitidos
  *     - pausa:solicitar-pausa      Se abrió una pausa; el cronómetro debe detenerse.
  *     - pausa:solicitar-reanudar   La pausa terminó; el cronómetro debe continuar.
+ *     - pausa:terminada            Indica si se realizó, saltó o pospuso la pausa.
  *
  * Calendario del ciclo (minutos de trabajo, sin reiniciar el cronómetro):
  *   0           Postura inicial (30 s). Es el primer disparo del mismo ciclo.
@@ -246,7 +247,7 @@
     barraEl.style.width = `${Math.min(100, ((total - queda) / total) * 100)}%`;
     actualizarProxima();
 
-    if (queda === 0) terminarPausa();
+    if (queda === 0) terminarPausa({ realizada: true });
   }
 
   /* ------------------------------------------------------------------
@@ -267,7 +268,7 @@
     window.dispatchEvent(new CustomEvent('pausa:solicitar-pausa'));
   }
 
-  function terminarPausa({ posponer = false } = {}) {
+  function terminarPausa({ posponer = false, realizada = false } = {}) {
     if (!enPausa) return;
 
     const terminada = pausaActual;
@@ -283,6 +284,13 @@
       pospuestaSeg = ultimoSeg + SEG_POSPONER;
     }
 
+    window.dispatchEvent(new CustomEvent('pausa:terminada', {
+      detail: {
+        resultado: posponer ? 'pospuesta' : realizada ? 'realizada' : 'saltada',
+        titulo: terminada.titulo,
+        duracionSeg: terminada.duracionSeg,
+      },
+    }));
     actualizarProxima();
     window.dispatchEvent(new CustomEvent('pausa:solicitar-reanudar'));
   }
@@ -345,7 +353,7 @@
 
   window.addEventListener('cronometro:reset', reiniciar);
 
-  btnTerminar.addEventListener('click', () => terminarPausa());
+  btnTerminar.addEventListener('click', () => terminarPausa({ realizada: true }));
   btnCerrarX.addEventListener('click', () => terminarPausa());
   btnPosponer.addEventListener('click', () => terminarPausa({ posponer: true }));
 

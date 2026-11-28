@@ -1,0 +1,346 @@
+.balance-panel {
+    position: relative;
+    min-width: 0;
+    padding: 25px 24px 20px;
+    border: 2px solid var(--ink);
+}
+
+.balance-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.balance-index {
+    padding: 5px 7px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 8px;
+}
+
+.balance-symbol {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    margin-top: 19px;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--ink);
+    font-size: 21px;
+}
+
+.balance-panel h2 {
+    margin: 13px 0 8px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 400;
+    letter-spacing: -.045em;
+    line-height: 1.2;
+}
+
+.balance-caption {
+    min-height: 33px;
+    margin: 0 0 13px;
+    color: var(--ink-soft);
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.health-score {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin: 14px 0 5px;
+}
+
+.health-score strong {
+    color: var(--sage-deep);
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 400;
+    letter-spacing: -.07em;
+    line-height: 1;
+}
+
+.health-score span {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.week-progress {
+    min-height: 30px;
+    margin: 0 0 13px;
+    color: var(--ink-soft);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.session-save-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 0 0 14px;
+    padding: 9px 10px;
+    border-left: 2px solid var(--coral);
+    background: color-mix(in srgb, var(--coral), transparent 93%);
+}
+
+.session-save-mark {
+    color: var(--coral-text);
+    font-size: 16px;
+    line-height: 1;
+}
+
+.session-save-note p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.last-session {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+}
+
+.last-session strong {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.last-session > span:last-child {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: .12em;
+}
+
+.settings-panel,
+.session-history {
+    margin-top: 7px;
+    border-top: 1px solid var(--line);
+}
+
+.settings-panel summary,
+.session-history summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 0 3px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: .1em;
+    list-style: none;
+}
+
+.settings-panel summary::-webkit-details-marker,
+.session-history summary::-webkit-details-marker {
+    display: none;
+}
+
+.settings-chevron {
+    color: var(--coral-text);
+    font-size: 14px;
+    transition: transform .15s ease;
+}
+
+.settings-panel[open] .settings-chevron,
+.session-history[open] .settings-chevron {
+    transform: rotate(45deg);
+}
+
+.settings-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px 0 3px;
+}
+
+.field {
+    display: grid;
+    gap: 5px;
+    color: var(--ink-soft);
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.field small {
+    font-size: 8px;
+    font-weight: 400;
+}
+
+.field input {
+    width: 100%;
+    min-height: 35px;
+    padding: 0 7px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 10px;
+}
+
+.field input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.save-button {
+    min-height: 37px;
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 13px;
+    border: 2px solid var(--coral-text);
+    border-radius: 3px;
+    background: var(--coral);
+    color: var(--on-coral);
+    box-shadow: 3px 3px 0 var(--coral-text);
+    cursor: pointer;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.save-button:hover {
+    filter: brightness(.96);
+}
+
+.settings-note {
+    grid-column: 1 / -1;
+    margin: -4px 0 0;
+    color: var(--muted);
+    font-size: 8px;
+}
+
+.session-history {
+    margin-top: 3px;
+}
+
+.session-history ol {
+    display: grid;
+    gap: 8px;
+    max-height: 190px;
+    overflow-y: auto;
+    padding: 6px 1px 2px;
+    margin: 0;
+    list-style: none;
+}
+
+.session-history li {
+    display: grid;
+    gap: 3px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+}
+
+.history-entry-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.history-entry-heading strong {
+    overflow: hidden;
+    color: var(--ink);
+    font-size: 9px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-entry-heading time {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+}
+
+.history-entry-date,
+.history-entry-pauses,
+.history-empty {
+    color: var(--muted);
+    font-size: 8px;
+    line-height: 1.45;
+}
+
+.history-empty {
+    margin: 8px 0 3px;
+}
+
+.live-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 14px 18px;
+    border-color: var(--line);
+}
+
+.stat-value {
+    margin: 8px 0 3px;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 29px;
+    font-weight: 400;
+    letter-spacing: -.06em;
+    line-height: 1;
+}
+
+.stat-value-time {
+    font-size: clamp(20px, 3vw, 27px);
+    letter-spacing: -.08em;
+}
+
+.stat-note {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.stat-card-accent {
+    border: 1px solid var(--lime-dark);
+    background: var(--lime);
+    color: var(--ink);
+    box-shadow: 4px 4px 0 var(--lime-dark);
+}
+
+.stat-card-accent .stat-label,
+.stat-card-accent .stat-note,
+.stat-card-accent .stat-value {
+    color: var(--ink);
+}

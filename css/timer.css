@@ -1,0 +1,239 @@
+.daily-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, .85fr);
+    align-items: stretch;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.timer-card {
+    position: relative;
+    min-height: 390px;
+    overflow: hidden;
+    padding: 27px 30px 24px;
+    border: 2px solid var(--navy-deep);
+    border-radius: 5px;
+    background:
+        radial-gradient(circle at 88% 18%, rgb(215 237 102 / .11), transparent 12rem),
+        var(--navy);
+    box-shadow: 8px 8px 0 var(--navy-deep);
+    color: #f7f4e8;
+}
+
+.timer-card::before,
+.timer-card::after {
+    position: absolute;
+    top: 96px;
+    right: -69px;
+    width: 210px;
+    height: 210px;
+    border: 1px solid rgb(215 237 102 / .15);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.timer-card::after {
+    top: 119px;
+    right: -46px;
+    width: 164px;
+    height: 164px;
+    border-color: rgb(215 237 102 / .1);
+}
+
+.timer-card-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.timer-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--lime);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .15em;
+}
+
+.timer-glyph {
+    font-size: 19px;
+    line-height: .7;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 9px;
+    border: 1px solid rgb(247 244 232 / .28);
+    border-radius: 20px;
+    color: #e4e9dc;
+    font-size: 10px;
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #b5c0b3;
+}
+
+.badge-running .dot {
+    background: var(--lime);
+    box-shadow: 0 0 0 4px rgb(215 237 102 / .14);
+    animation: pulse 1.6s ease infinite;
+}
+
+.badge-paused .dot,
+.badge-pausa .dot {
+    background: var(--coral);
+}
+
+.badge-stopped .dot {
+    background: #a7b5b6;
+}
+
+.badge-running {
+    color: var(--lime);
+}
+
+.timer-display {
+    position: relative;
+    z-index: 1;
+    padding: 47px 0 24px;
+}
+
+.time {
+    margin: 0;
+    color: #faf8ed;
+    font-family: var(--font-mono);
+    font-size: clamp(49px, 7.2vw, 83px);
+    font-weight: 400;
+    letter-spacing: -.095em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.time-hint {
+    margin: 12px 0 0 4px;
+    color: #c2cec5;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .12em;
+}
+
+.time-hint span {
+    padding-inline: 5px;
+    color: var(--coral);
+}
+
+.timer-divider {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 35px;
+    padding: 0 3px;
+    border-top: 1px solid rgb(255 255 255 / .18);
+    border-bottom: 1px solid rgb(255 255 255 / .18);
+    color: #e2e8dd;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: .08em;
+}
+
+.live-pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--coral);
+}
+
+.timer-divider-line {
+    width: 1px;
+    height: 13px;
+    margin-left: auto;
+    background: rgb(255 255 255 / .24);
+}
+
+.timer-cycle {
+    color: #c2cec5;
+    font-size: 8px;
+}
+
+.proxima-pausa {
+    position: relative;
+    z-index: 1;
+    min-height: 33px;
+    margin: 14px 0 13px;
+    color: #dce3d8;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.controls {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-start,
+.btn-stop {
+    min-height: 43px;
+    padding: 0 17px;
+    border-color: var(--lime);
+    background: var(--lime);
+    color: var(--navy-deep);
+    box-shadow: 3px 3px 0 var(--lime-dark);
+    font-size: 12px;
+}
+
+.control-icon {
+    font-size: 11px;
+}
+
+.btn-stop {
+    border-color: rgb(255 255 255 / .45);
+    background: transparent;
+    box-shadow: none;
+    color: #f0f3e8;
+}
+
+.btn-stop:disabled {
+    border-color: rgb(255 255 255 / .3);
+    color: #bbc7bd;
+    box-shadow: none;
+    opacity: .72;
+}
+
+.timer-hint-key {
+    margin-left: auto;
+    color: #c2cec5;
+    font-size: 9px;
+    text-align: right;
+}
+
+.timer-stamp {
+    position: absolute;
+    right: 17px;
+    bottom: 12px;
+    color: rgb(255 255 255 / .4);
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: .15em;
+}
+
+@keyframes pulse {
+    50% {
+        box-shadow: 0 0 0 6px rgb(215 237 102 / .05);
+    }
+}

@@ -8,6 +8,7 @@
  *     - cronometro:segundo  Cada segundo completo con el cronómetro en marcha.
  *     - cronometro:inicio   Al pulsar Iniciar desde cero.
  *     - cronometro:reset    Al iniciar desde cero o al reiniciar con el logo.
+ *     - cronometro:sesion-fin  Al terminar una sesión con el botón Terminar sesión.
  *
  *   Escuchados
  *     - pausa:solicitar-pausa      Detiene el cronómetro mientras dura una pausa.
@@ -58,7 +59,7 @@
   const fallback = $('fallback');
   const reloadNotice = $('reloadNotice');
   const btnScroll = $('btnScroll');
-  const descripcion = $('descripcion');
+  const descripcion = $('about');
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
 
   let status = 'ready';
@@ -173,6 +174,12 @@
     }
     status = 'stopped';
     render();
+    window.dispatchEvent(new CustomEvent('cronometro:sesion-fin', {
+      detail: {
+        elapsedMs: elapsed,
+        elapsedSec: Math.floor(elapsed / 1000),
+      },
+    }));
   }
 
   window.addEventListener('pausa:solicitar-pausa', () => {

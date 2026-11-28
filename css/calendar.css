@@ -1,0 +1,335 @@
+.calendar-panel {
+    padding: 23px 24px 16px;
+}
+
+.calendar-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.calendar-heading .eyebrow {
+    margin-bottom: 6px;
+}
+
+.calendar-heading h2,
+.reflection-copy h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -.05em;
+}
+
+.calendar-meta {
+    padding: 6px 8px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px 15px;
+    margin-bottom: 13px;
+    color: var(--ink-soft);
+    font-size: 9px;
+}
+
+.legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.legend-swatch {
+    width: 9px;
+    height: 9px;
+    display: inline-block;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+}
+
+.legend-empty {
+    background: var(--surface-raised);
+}
+
+.legend-low {
+    border-color: #bed0b1;
+    background: #d3e1c8;
+}
+
+.legend-mid {
+    border-color: #8da981;
+    background: #9db58f;
+}
+
+.legend-high {
+    border-color: #779574;
+    background: #89a67f;
+}
+
+.legend-full {
+    border-color: var(--sage-deep);
+    background: var(--sage-deep);
+}
+
+.legend-projection {
+    border-style: dashed;
+    border-color: var(--sage);
+    background: var(--sage-soft);
+}
+
+.calendar-scroll {
+    position: relative;
+    max-height: 330px;
+    overflow: auto;
+    padding: 4px 0 8px;
+    scrollbar-color: var(--line-strong) transparent;
+    scrollbar-width: thin;
+}
+
+.calendar-axis,
+.life-year {
+    display: grid;
+    grid-template-columns: 27px repeat(52, minmax(7px, 1fr));
+    gap: 4px;
+    min-width: 550px;
+}
+
+.calendar-axis {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 3px 0 6px;
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 8px;
+}
+
+.axis-week {
+    min-height: 9px;
+    justify-self: start;
+}
+
+.axis-year {
+    font-size: 7px;
+}
+
+.life-grid {
+    display: grid;
+    gap: 4px;
+    min-width: 550px;
+}
+
+.life-year {
+    min-height: 12px;
+    align-items: center;
+}
+
+.year-label {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 8px;
+}
+
+.week-cell {
+    width: 100%;
+    min-width: 7px;
+    aspect-ratio: 1;
+    display: block;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: var(--surface-raised);
+    transition: background-color .12s ease, border-color .12s ease, transform .12s ease;
+}
+
+.week-level-1 {
+    border-color: #c7d7bc;
+    background: #d6e2cb;
+}
+
+.week-level-0 {
+    border-color: var(--line-strong);
+    background: var(--surface-raised);
+}
+
+.week-level-2 {
+    border-color: #a7bd99;
+    background: #b5cba7;
+}
+
+.week-level-3 {
+    border-color: #779574;
+    background: #89a67f;
+}
+
+.week-level-4 {
+    border-color: var(--sage-deep);
+    background: var(--sage-deep);
+}
+
+.week-untracked {
+    border-color: var(--line);
+    background: var(--surface-raised);
+    opacity: .55;
+}
+
+.week-projection {
+    border-color: var(--sage);
+    border-style: dashed;
+    background: transparent;
+}
+
+.projection-level-1 {
+    background: color-mix(in srgb, var(--sage-soft), transparent 75%);
+}
+
+.projection-level-2 {
+    background: color-mix(in srgb, var(--sage-soft), transparent 55%);
+}
+
+.projection-level-3 {
+    background: color-mix(in srgb, var(--sage), transparent 60%);
+}
+
+.projection-level-4 {
+    background: color-mix(in srgb, var(--sage), transparent 38%);
+}
+
+.week-current {
+    position: relative;
+    z-index: 1;
+    border: 2px solid var(--coral-text);
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--surface);
+}
+
+.week-current.week-level-0 {
+    background: var(--surface-raised);
+}
+
+.week-current.week-level-1 {
+    background: #d6e2cb;
+}
+
+.week-current.week-level-2 {
+    background: #b5cba7;
+}
+
+.week-current.week-level-3 {
+    background: #89a67f;
+}
+
+.week-current.week-level-4 {
+    background: var(--sage-deep);
+}
+
+.calendar-empty {
+    min-height: 95px;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 7px;
+    border: 1px dashed var(--line-strong);
+    color: var(--ink-soft);
+    font-size: 11px;
+    text-align: center;
+}
+
+.calendar-empty p {
+    margin: 0;
+}
+
+.empty-icon {
+    color: var(--coral-text);
+    font-size: 19px;
+}
+
+.calendar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 9px;
+}
+
+.calendar-footer > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.current-marker {
+    width: 9px;
+    height: 9px;
+    display: inline-block;
+    border: 2px solid var(--coral-text);
+    border-radius: 2px;
+}
+
+.reflection-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 165px 180px;
+    align-items: center;
+    gap: 20px;
+    margin: 16px 0 24px;
+    padding: 22px 24px;
+    border: 1px solid var(--navy-deep);
+    border-radius: 4px;
+    background: var(--navy);
+    box-shadow: 5px 5px 0 var(--navy-deep);
+    color: #f7f4e8;
+}
+
+.reflection-copy .eyebrow {
+    margin-bottom: 7px;
+    color: var(--lime);
+}
+
+.reflection-copy h2 {
+    margin-bottom: 7px;
+    font-size: 18px;
+}
+
+.reflection-copy > p:last-child {
+    max-width: 480px;
+    margin: 0;
+    color: #d0d8ce;
+    font-size: 10px;
+    line-height: 1.65;
+}
+
+.reflection-number {
+    min-height: 51px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 16px;
+    border-left: 1px solid rgb(255 255 255 / .32);
+}
+
+.reflection-number strong {
+    color: var(--lime);
+    font-family: var(--font-display);
+    font-size: 25px;
+    font-weight: 400;
+    letter-spacing: -.06em;
+}
+
+.reflection-number span {
+    margin-top: 3px;
+    color: #d0d8ce;
+    font-size: 9px;
+    line-height: 1.45;
+}

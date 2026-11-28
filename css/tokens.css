@@ -1,0 +1,107 @@
+:root {
+    color-scheme: light;
+    --paper: #f6f1e6;
+    --surface: #fffaf0;
+    --surface-raised: #fffcf6;
+    --ink: #162e35;
+    --ink-soft: #32474a;
+    --muted: #596862;
+    --line: #ded8c9;
+    --line-strong: #b7b4a2;
+    --navy: #18343a;
+    --navy-deep: #10272d;
+    --lime: #d7ed66;
+    --lime-dark: #bed447;
+    --coral: #ed6c4d;
+    --coral-text: #b2432c;
+    --on-coral: #162e35;
+    --sage: #93aa82;
+    --sage-soft: #dce5d2;
+    --sage-mid: #aec39c;
+    --sage-deep: #557a57;
+    --shadow: 7px 7px 0 rgb(22 46 53 / .08);
+    --font: "Space Grotesk", system-ui, sans-serif;
+    --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+    --font-mono: "DM Mono", "SF Mono", ui-monospace, monospace;
+    --focus: #b2432c;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #111f23;
+    --surface: #1d2e31;
+    --surface-raised: #24383a;
+    --ink: #edf0dc;
+    --ink-soft: #d1d8c8;
+    --muted: #b9c5b9;
+    --line: #34474a;
+    --line-strong: #586969;
+    --navy: #0c2025;
+    --navy-deep: #08191e;
+    --lime: #d7ed66;
+    --lime-dark: #bed447;
+    --coral: #f4ad95;
+    --coral-text: #f4ad95;
+    --on-coral: #10272d;
+    --sage: #91aa7f;
+    --sage-soft: #31453a;
+    --sage-mid: #78946d;
+    --sage-deep: #6f9a70;
+    --shadow: 7px 7px 0 rgb(0 0 0 / .18);
+    --focus: #d7ed66;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image: radial-gradient(rgb(22 46 53 / .11) .7px, transparent .7px);
+    background-size: 17px 17px;
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .25s ease, color .25s ease;
+}
+
+body:has(dialog[open]) {
+    overflow: hidden;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+kbd {
+    padding: 3px 6px;
+    border: 1px solid rgb(255 255 255 / .4);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    color: var(--lime);
+    font-family: var(--font-mono);
+    font-size: 9px;
+}

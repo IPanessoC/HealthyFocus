@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Healthy-Focus Daily | Cronómetro y hábitos saludables</title>
+    <title>Healthy-Focus | Cronómetro y pausas</title>
     <meta name="description"
-        content="Cronómetro de pausas activas y registro semanal de hábitos saludables. Cuida tu ritmo, una semana a la vez.">
+        content="Cronómetro de enfoque y valoración semanal de las pausas que realizas.">
     <meta name="robots" content="noindex">
     <meta name="theme-color" content="#f6f1e6">
     <link rel="icon" href="assets/logo.png" type="image/png">
@@ -26,10 +26,8 @@
             document.documentElement.dataset.theme = theme;
         })();
     </script>
-    <link rel="stylesheet" href="css/styles.css">
-    <script src="js/pausas.js" defer></script>
-    <script src="js/daily.js" defer></script>
-    <script src="js/main.js" defer></script>
+    <link rel="stylesheet" href="css/styles.css?v=6">
+    <script type="module" src="js/app.mjs?v=3"></script>
 </head>
 
 <body>
@@ -65,7 +63,7 @@
                 <div>
                     <p class="eyebrow"><span class="eyebrow-mark"></span><span id="currentDate">DAILY / TU RITMO, TU VIDA</span></p>
                     <h1 id="page-title">Encuentra tu<br><span>ritmo.</span></h1>
-                    <p class="intro-text">Cuida tu energía mientras trabajas. Y haz espacio para lo que te hace bien.</p>
+                    <p class="intro-text">El cronómetro registra tu tiempo de enfoque y las pausas que haces para cuidar tu ritmo.</p>
                 </div>
                 <aside class="weekly-thought" aria-live="polite">
                     <span class="quote-mark" aria-hidden="true">“</span>
@@ -75,7 +73,7 @@
             </section>
 
             <div class="daily-layout">
-                <section class="timer-card" aria-label="Cronómetro de pausas activas">
+                <section class="timer-card" id="timer-card" aria-label="Cronómetro de pausas activas">
                     <div class="timer-card-top">
                         <span class="timer-label"><span class="timer-glyph" aria-hidden="true">◷</span> FOCUS TIMER</span>
                         <span class="badge badge-ready" id="badge" aria-live="polite">
@@ -100,27 +98,42 @@
                             <span id="toggleTexto">Iniciar</span>
                         </button>
                         <button type="button" class="btn btn-stop" id="btnStop" disabled>
-                            <span aria-hidden="true">■</span><span>Parar</span>
+                            <span aria-hidden="true">■</span><span>Terminar sesión</span>
                         </button>
-                        <span class="timer-hint-key"><kbd>ESPACIO</kbd> iniciar / pausar</span>
+                        <span class="timer-hint-key"><kbd>ESPACIO</kbd> iniciar / pausar · terminar para guardar</span>
                     </div>
                     <span class="timer-stamp" aria-hidden="true">HF—001</span>
                 </section>
 
-                <section class="habit-panel panel" aria-labelledby="habit-title">
-                    <div class="habit-topline">
-                        <span class="eyebrow">DAILY CHECK-IN</span>
-                        <span class="habit-index">SESSIONS / WK</span>
+                <section class="balance-panel panel" aria-labelledby="balance-title">
+                    <div class="balance-topline">
+                        <span class="eyebrow">PAUSE BALANCE</span>
+                        <span class="balance-index">FOCUS / REST</span>
                     </div>
-                    <div class="habit-symbol" aria-hidden="true">✳</div>
-                    <h2 id="habit-title">Un hábito, a tu manera.</h2>
-                    <p class="habit-progress" id="weekProgress">Configura tu hábito para comenzar a registrar.</p>
-                    <button class="session-button" id="btnSession" type="button" disabled>
-                        <span aria-hidden="true">＋</span> Registrar sesión
-                    </button>
-                    <button class="undo-button" id="btnUndo" type="button" hidden>Deshacer última sesión</button>
+                    <div class="balance-symbol" aria-hidden="true">◷</div>
+                    <h2 id="balance-title">El equilibrio también se entrena.</h2>
+                    <div class="health-score" aria-live="polite">
+                        <strong id="healthScore">—</strong>
+                        <span>balance de pausas esta semana</span>
+                    </div>
+                    <p class="balance-caption" id="healthDescription">El balance aparecerá al registrar una sesión.</p>
+                    <p class="week-progress" id="weekProgress"></p>
+                    <div class="session-save-note">
+                        <span class="session-save-mark" aria-hidden="true">↳</span>
+                        <p>El índice compara las pausas realizadas con una inicial más una por cada 15 minutos de enfoque. No es un diagnóstico médico.</p>
+                    </div>
+                    <div class="last-session">
+                        <span class="stat-label">ÚLTIMA SESIÓN</span>
+                        <strong id="lastSessionTime">Todavía no hay sesiones</strong>
+                        <span id="lastSessionSummary">Completa tu primera sesión de enfoque.</span>
+                    </div>
+                    <details class="session-history" id="sessionHistoryPanel">
+                        <summary><span id="sessionHistoryTitle">HISTORIAL DE SESIONES</span><span class="settings-chevron" aria-hidden="true">＋</span></summary>
+                        <p class="history-empty" id="sessionHistoryEmpty">Las sesiones terminadas aparecerán aquí.</p>
+                        <ol id="sessionHistory"></ol>
+                    </details>
                     <details class="settings-panel" id="settingsPanel">
-                        <summary><span>CONFIGURAR HÁBITO</span><span class="settings-chevron" aria-hidden="true">＋</span></summary>
+                        <summary><span>CALENDARIO PERSONAL</span><span class="settings-chevron" aria-hidden="true">＋</span></summary>
                         <form id="settingsForm" class="settings-form">
                             <label class="field">
                                 <span>Fecha de nacimiento</span>
@@ -131,15 +144,6 @@
                                 <input id="lifeExpectancy" name="lifeExpectancy" type="number" min="1" max="120" value="80"
                                     required>
                             </label>
-                            <label class="field field-activity">
-                                <span>Hábito saludable</span>
-                                <input id="activity" name="activity" type="text" maxlength="60" placeholder="Ej. caminar"
-                                    required>
-                            </label>
-                            <label class="field">
-                                <span>Meta semanal <small>sesiones</small></span>
-                                <input id="weeklyGoal" name="weeklyGoal" type="number" min="1" max="14" value="3" required>
-                            </label>
                             <button class="save-button" type="submit">Guardar ajustes <span aria-hidden="true">↗</span></button>
                             <p class="settings-note">Guardado solo en este dispositivo.</p>
                         </form>
@@ -148,42 +152,53 @@
                 </section>
             </div>
 
-            <section class="stats-grid" aria-label="Resumen de tu hábito">
+            <section class="stats-grid" id="summary" aria-label="Resumen de tus pausas">
                 <article class="stat-card">
                     <span class="stat-label">SESIONES</span>
                     <strong class="stat-value" id="totalSessions">—</strong>
-                    <span class="stat-note">desde que empezaste</span>
+                    <span class="stat-note">de enfoque registradas</span>
                 </article>
                 <article class="stat-card">
-                    <span class="stat-label">RACHA ACTUAL</span>
-                    <strong class="stat-value" id="currentStreak">—</strong>
-                    <span class="stat-note">semanas con meta cumplida</span>
+                    <span class="stat-label">TIEMPO DE ENFOQUE</span>
+                    <strong class="stat-value stat-value-time" id="focusTime">00:00:00</strong>
+                    <span class="stat-note">tiempo activo acumulado</span>
                 </article>
                 <article class="stat-card">
-                    <span class="stat-label">MEJOR RACHA</span>
-                    <strong class="stat-value" id="bestStreak">—</strong>
-                    <span class="stat-note">semanas consecutivas</span>
+                    <span class="stat-label">PAUSAS REALIZADAS</span>
+                    <strong class="stat-value" id="completedPauses">0</strong>
+                    <span class="stat-note">completadas en sesiones</span>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">PAUSAS SALTADAS</span>
+                    <strong class="stat-value" id="skippedPauses">0</strong>
+                    <span class="stat-note">cerradas antes de realizarlas</span>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">BALANCE DE ESTA SEMANA</span>
+                    <strong class="stat-value" id="currentBalance">—</strong>
+                    <span class="stat-note">pausas hechas frente a las previstas</span>
                 </article>
                 <article class="stat-card stat-card-accent">
-                    <span class="stat-label">SEMANAS CUMPLIDAS</span>
-                    <strong class="stat-value" id="completionRate">—</strong>
-                    <span class="stat-note" id="completionNote">de las semanas registradas</span>
+                    <span class="stat-label">BALANCE GENERAL</span>
+                    <strong class="stat-value" id="overallBalance">—</strong>
+                    <span class="stat-note">de las pausas previstas registradas</span>
                 </article>
             </section>
 
-            <section class="calendar-panel panel" aria-labelledby="calendar-title">
+            <section class="calendar-panel panel" id="calendar" aria-labelledby="calendar-title">
                 <div class="calendar-heading">
                     <div>
                         <p class="eyebrow">MEMENTO MORI / SEMANAS DE VIDA</p>
-                        <h2 id="calendar-title">El hábito deja huella.</h2>
+                        <h2 id="calendar-title">Tu tiempo, en perspectiva.</h2>
                     </div>
                     <div class="calendar-meta" id="calendarMeta">52 semanas × 80 años</div>
                 </div>
                 <div class="legend" aria-label="Leyenda del calendario">
-                    <span><i class="legend-swatch legend-empty"></i>Sin sesiones</span>
-                    <span><i class="legend-swatch legend-low"></i>En camino</span>
-                    <span><i class="legend-swatch legend-mid"></i>Cerca de la meta</span>
-                    <span><i class="legend-swatch legend-full"></i>Meta cumplida</span>
+                    <span><i class="legend-swatch legend-empty"></i>Sin registros</span>
+                    <span><i class="legend-swatch legend-low"></i>1–25%</span>
+                    <span><i class="legend-swatch legend-mid"></i>26–50%</span>
+                    <span><i class="legend-swatch legend-high"></i>51–75%</span>
+                    <span><i class="legend-swatch legend-full"></i>76–100%</span>
                     <span><i class="legend-swatch legend-projection"></i>Proyección</span>
                 </div>
                 <div class="calendar-scroll" id="calendarScroll" tabindex="0"
@@ -196,7 +211,7 @@
                     </div>
                 </div>
                 <div class="calendar-footer">
-                    <span><i class="current-marker" aria-hidden="true"></i>Semana actual — también puedes registrar aquí</span>
+                    <span><i class="current-marker" aria-hidden="true"></i>Semana actual — valorada según el tiempo y las pausas</span>
                     <span id="weekCount">— semanas vividas</span>
                 </div>
             </section>
@@ -205,22 +220,22 @@
                 <div class="reflection-copy">
                     <p class="eyebrow">EL TIEMPO QUE VIENE</p>
                     <h2 id="reflection-title">El ritmo de hoy también dibuja el futuro.</h2>
-                    <p id="projectionText">Cuando registres algunas semanas, aquí verás una proyección basada en tu ritmo real.</p>
+                    <p id="projectionText">Cuando registres sesiones, aquí verás una proyección basada en tus pausas reales.</p>
                 </div>
                 <div class="reflection-number">
                     <strong id="remainingWeeks">—</strong>
                     <span>semanas estimadas<br>por delante</span>
                 </div>
                 <div class="reflection-number">
-                    <strong id="projectedSessions">—</strong>
-                    <span>sesiones posibles<br>a tu ritmo actual</span>
+                    <strong id="projectedPauses">—</strong>
+                    <span>pausas posibles<br>a tu ritmo actual</span>
                 </div>
             </section>
 
             <button type="button" class="scroll-hint" id="btnScroll">
                 <span class="scroll-arrow" aria-hidden="true">↓</span><span>Sobre Healthy-Focus</span>
             </button>
-            <section class="descripcion" id="descripcion" aria-labelledby="descripcion-title">
+            <section class="descripcion" id="about" aria-labelledby="descripcion-title">
                 <div class="description-title">
                     <span class="eyebrow">TRABAJO CON MÁS AIRE</span>
                     <h2 id="descripcion-title">El foco también necesita pausas.</h2>
@@ -244,7 +259,7 @@
                 <img class="logo-icon" src="assets/logo.png" alt="" width="30" height="30">
                 <strong>HEALTHY—FOCUS</strong><span class="footer-tag">DAILY PRACTICE</span>
             </div>
-            <p class="footer-right">Haz una pausa. Vuelve a ti. · © 2026</p>
+            <p class="footer-right">Haz una pausa. Vuelve a ti.</p>
         </footer>
     </div>
 
