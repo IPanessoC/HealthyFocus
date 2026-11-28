@@ -133,7 +133,7 @@
         transform-style: flat;
     }
 
-    .app-page {
+    .screen-track > .app-page {
         position: relative;
         top: auto;
         left: auto;
