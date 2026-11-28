@@ -44,7 +44,7 @@
   const PAUSAS = Object.freeze({
     postura: {
       titulo: 'Recordatorio de postura',
-      imagen: 'assets/postura-inicial.png',
+      imagen: new URL('../assets/postura-inicial.png', import.meta.url).href,
       alt: 'Persona sentada frente al computador con la espalda recta y los pies apoyados',
       pieImagen: 'Pies apoyados, espalda recta, pantalla a la altura de los ojos',
       duracionSeg: 30,
@@ -61,7 +61,7 @@
     },
     micro1: {
       titulo: 'Micropausa de 1 minuto',
-      imagen: 'assets/micro-pausa-1min.png',
+      imagen: new URL('../assets/micro-pausa-1min.png', import.meta.url).href,
       alt: 'Tres dibujos: de pie, círculos de tobillo y paso corto caminando',
       pieImagen: '1. De pie · 2. Círculos de tobillo · 3. Paso corto',
       duracionSeg: 60,
@@ -78,7 +78,7 @@
     },
     micro2: {
       titulo: 'Micropausa de 2 minutos',
-      imagen: 'assets/micro-pausa-2min.png',
+      imagen: new URL('../assets/micro-pausa-2min.png', import.meta.url).href,
       alt: 'Tres dibujos: círculos de hombros, inclinación de cabeza y apertura y cierre de manos',
       pieImagen: 'Círculos de hombros · Inclinación lateral de cabeza · Abrir y cerrar las manos',
       duracionSeg: 120,
@@ -95,7 +95,7 @@
     },
     activa: {
       titulo: 'Pausa activa de 5 minutos',
-      imagen: 'assets/pausa-activa-5min.png',
+      imagen: new URL('../assets/pausa-activa-5min.png', import.meta.url).href,
       alt: 'Tres dibujos con apoyo en silla: talones, bisagra de cadera y estiramiento de pantorrilla',
       pieImagen: 'Elevación de talones · Bisagra de cadera · Estiramiento de pantorrilla, con apoyo en silla',
       duracionSeg: 300,
@@ -112,7 +112,7 @@
     },
     larga: {
       titulo: 'Pausa larga de 10 a 15 minutos',
-      imagen: 'assets/pausa-larga.png',
+      imagen: new URL('../assets/pausa-larga.png', import.meta.url).href,
       alt: 'Tres dibujos: caminar lejos del escritorio, tomar agua y piernas elevadas',
       pieImagen: 'Aléjate, toma agua, camina y eleva las piernas',
       duracionSeg: 600,

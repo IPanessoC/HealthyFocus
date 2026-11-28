@@ -1,60 +1,114 @@
-const ITEMS = [
-  { id: 'timer-card', label: 'Cronómetro', icon: '◷' },
-  { id: 'summary', label: 'Balance', icon: '▥' },
-  { id: 'calendar', label: 'Calendario', icon: '▦' },
-  { id: 'about', label: 'Info', icon: 'ⓘ' },
+import { createPageAnimator } from './navigation/animations.mjs';
+import { bindHorizontalSwipe } from './navigation/gestures.mjs';
+
+const PAGES = [
+  { id: 'focusPage', label: 'Cronómetro', icon: '◷' },
+  { id: 'balancePage', label: 'Balance', icon: '▥' },
+  { id: 'calendarPage', label: 'Calendario', icon: '▦' },
+  { id: 'aboutPage', label: 'Info', icon: 'ⓘ' },
 ];
 
-export function initMobileNavigation() {
+export function initNavigation() {
   const nav = document.createElement('nav');
-  nav.className = 'mobile-nav';
+  nav.className = 'app-navigation';
   nav.setAttribute('aria-label', 'Navegación principal');
+  nav.setAttribute('role', 'tablist');
+  nav.setAttribute('aria-orientation', 'horizontal');
 
-  const links = ITEMS.map(({ id, label, icon }) => {
-    const link = document.createElement('a');
-    link.className = 'mobile-nav__link';
-    link.href = `#${id}`;
-    link.dataset.target = id;
+  const tabs = PAGES.map(({ id, label, icon }, index) => {
+    const tab = document.createElement('button');
+    tab.className = 'app-navigation__tab';
+    tab.type = 'button';
+    tab.id = `tab-${id}`;
+    tab.dataset.index = String(index);
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', id);
+    tab.setAttribute('aria-label', label);
+
     const iconElement = document.createElement('span');
-    iconElement.className = 'mobile-nav__icon';
+    iconElement.className = 'app-navigation__icon';
     iconElement.setAttribute('aria-hidden', 'true');
     iconElement.textContent = icon;
     const labelElement = document.createElement('span');
+    labelElement.className = 'app-navigation__label';
     labelElement.textContent = label;
-    link.append(iconElement, labelElement);
-    return link;
+    tab.append(iconElement, labelElement);
+    return tab;
   });
-  nav.replaceChildren(...links);
-  document.getElementById('appShell').append(nav);
+  nav.replaceChildren(...tabs);
+  document.querySelector('.nav').after(nav);
 
-  const setActive = (id) => {
-    for (const link of links) {
-      if (link.dataset.target === id) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
+  const viewport = document.getElementById('screenViewport');
+  const track = document.getElementById('screenTrack');
+  const pages = PAGES.map(({ id }) => document.getElementById(id));
+  const animator = createPageAnimator({ viewport, track, pages });
+  let activeIndex = 0;
+
+  function activate(index, { updateHash = true, focusTab = false } = {}) {
+    const nextIndex = Math.max(0, Math.min(PAGES.length - 1, index));
+    const nextPage = pages[nextIndex];
+    if (!nextPage) return;
+    if (nextIndex === activeIndex) {
+      animator.navigate(activeIndex);
+      return;
     }
-  };
 
-  nav.addEventListener('click', (event) => {
-    const link = event.target.closest('a[data-target]');
-    if (link) setActive(link.dataset.target);
-  });
+    activeIndex = nextIndex;
+    tabs.forEach((tab, tabIndex) => {
+      const active = tabIndex === activeIndex;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+    pages.forEach((page, pageIndex) => {
+      const active = pageIndex === activeIndex;
+      page.inert = !active;
+      page.setAttribute('aria-hidden', String(!active));
+    });
 
-  if ('IntersectionObserver' in window) {
-    const visible = new Map();
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.set(entry.target.id, entry.boundingClientRect.top);
-        else visible.delete(entry.target.id);
-      }
-      const current = [...visible].sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))[0];
-      if (current) setActive(current[0]);
-    }, { rootMargin: '-15% 0px -68% 0px', threshold: 0 });
-
-    for (const { id } of ITEMS) {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    }
+    if (updateHash) history.replaceState(null, '', `#${nextPage.id}`);
+    if (focusTab) tabs[activeIndex].focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    animator.navigate(activeIndex);
   }
 
-  setActive(ITEMS[0].id);
+  const initialPage = PAGES.findIndex(({ id }) => id === location.hash.slice(1));
+  activeIndex = initialPage >= 0 ? initialPage : 0;
+  tabs.forEach((tab, tabIndex) => {
+    const active = tabIndex === activeIndex;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+  });
+  pages.forEach((page, pageIndex) => {
+    const active = pageIndex === activeIndex;
+    page.inert = !active;
+    page.setAttribute('aria-hidden', String(!active));
+  });
+  animator.sync(activeIndex);
+
+  nav.addEventListener('click', (event) => {
+    const tab = event.target.closest('button[data-index]');
+    if (tab) activate(Number(tab.dataset.index), { focusTab: true });
+  });
+  nav.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home'
+      ? 0
+      : event.key === 'End'
+        ? PAGES.length - 1
+        : (activeIndex + (event.key === 'ArrowRight' ? 1 : -1) + PAGES.length) % PAGES.length;
+    activate(next, { focusTab: true });
+  });
+
+  bindHorizontalSwipe(viewport, {
+    drag: animator.drag,
+    end: (direction) => {
+      if (direction === 0) animator.navigate(activeIndex);
+      else activate(activeIndex + direction);
+    },
+  });
+  window.addEventListener('hashchange', () => {
+    const index = PAGES.findIndex(({ id }) => id === location.hash.slice(1));
+    if (index >= 0) activate(index, { updateHash: false });
+  });
 }

@@ -58,8 +58,6 @@
   const modalActions = $('modalActions');
   const fallback = $('fallback');
   const reloadNotice = $('reloadNotice');
-  const btnScroll = $('btnScroll');
-  const descripcion = $('about');
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
 
   let status = 'ready';
@@ -267,10 +265,6 @@
   btnCancel.addEventListener('click', cerrarModalCierre);
   btnFallback.addEventListener('click', cerrarModalCierre);
   btnConfirmClose.addEventListener('click', confirmarCierre);
-
-  btnScroll.addEventListener('click', () => {
-    descripcion.scrollIntoView({ block: 'start' });
-  });
 
   window.addEventListener('keydown', (e) => {
     const esTeclaDeControl = e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter';

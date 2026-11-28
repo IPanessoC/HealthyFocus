@@ -1,4 +1,4 @@
-import { dateKey, mondayOf, parseDate } from './model.mjs?v=2';
+import { dateKey, mondayOf, parseDate, todayUtcDate } from './model.mjs?v=2';
 
 export const STORAGE_KEY = 'daily-memento-v1';
 
@@ -11,7 +11,10 @@ export function createInitialState() {
   };
 }
 
-function normalizeSession(session) {
+function normalizeSession(session, strict = false) {
+  if (!session || typeof session !== 'object' || Array.isArray(session)) {
+    throw new TypeError('Una sesión guardada no tiene el formato esperado.');
+  }
   const date = typeof session.date === 'string' ? new Date(session.date) : null;
   const durationSec = Number(session.durationSec);
   const durationMs = Number(session.durationMs ?? durationSec * 1000);
@@ -21,7 +24,9 @@ function normalizeSession(session) {
     throw new TypeError('Una sesión guardada tiene datos inválidos.');
   }
 
-  const weekDate = parseDate(session.week) ?? mondayOf(date);
+  const parsedWeek = parseDate(session.week);
+  if (strict && !parsedWeek) throw new TypeError('Una sesión importada tiene una semana inválida.');
+  const weekDate = parsedWeek ?? mondayOf(date);
   const normalizePauseCount = (value) => {
     const count = Number(value ?? 0);
     if (!Number.isInteger(count) || count < 0) {
@@ -40,34 +45,47 @@ function normalizeSession(session) {
   };
 }
 
-export function loadState() {
+export function normalizeState(data, { strict = false } = {}) {
   const state = createInitialState();
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new TypeError('Los datos no tienen el formato esperado.');
+  }
+
+  const birthDate = typeof data.birthDate === 'string' ? data.birthDate : '';
+  const birth = parseDate(birthDate);
+  const today = todayUtcDate();
+  if (strict && birthDate && (!birth || birth > today)) {
+    throw new TypeError('La fecha de nacimiento importada no es válida.');
+  }
+  if (birth) state.birthDate = birthDate;
+
+  const expectancy = Number(data.lifeExpectancy);
+  if (Number.isInteger(expectancy) && expectancy >= 1 && expectancy <= 120) {
+    state.lifeExpectancy = expectancy;
+  } else if (strict) {
+    throw new TypeError('La expectativa de vida importada debe estar entre 1 y 120 años.');
+  }
+
+  const trackingStart = typeof data.trackingStart === 'string' ? data.trackingStart : '';
+  if (strict && trackingStart && !parseDate(trackingStart)) {
+    throw new TypeError('La fecha de inicio del registro importada no es válida.');
+  }
+  if (parseDate(trackingStart)) state.trackingStart = trackingStart;
+
+  if (data.sessionDetails !== undefined && !Array.isArray(data.sessionDetails)) {
+    throw new TypeError('El historial guardado no tiene el formato esperado.');
+  }
+  state.sessionDetails = (data.sessionDetails ?? []).map((session) => normalizeSession(session, strict));
+  return state;
+}
+
+export function loadState() {
   try {
     const saved = globalThis.localStorage.getItem(STORAGE_KEY);
-    if (!saved) return { state, error: null };
-    const data = JSON.parse(saved);
-    if (!data || typeof data !== 'object' || Array.isArray(data)) {
-      throw new TypeError('Los datos guardados no tienen el formato esperado.');
-    }
-
-    if (typeof data.birthDate === 'string' && parseDate(data.birthDate)) {
-      state.birthDate = data.birthDate;
-    }
-    const expectancy = Number(data.lifeExpectancy);
-    if (Number.isInteger(expectancy) && expectancy >= 1 && expectancy <= 120) {
-      state.lifeExpectancy = expectancy;
-    }
-    if (typeof data.trackingStart === 'string' && parseDate(data.trackingStart)) {
-      state.trackingStart = data.trackingStart;
-    }
-
-    if (data.sessionDetails !== undefined && !Array.isArray(data.sessionDetails)) {
-      throw new TypeError('El historial guardado no tiene el formato esperado.');
-    }
-    state.sessionDetails = (data.sessionDetails ?? []).map(normalizeSession);
-    return { state, error: null };
+    if (!saved) return { state: createInitialState(), error: null };
+    return { state: normalizeState(JSON.parse(saved)), error: null };
   } catch (error) {
-    return { state, error };
+    return { state: createInitialState(), error };
   }
 }
 

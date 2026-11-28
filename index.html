@@ -26,7 +26,6 @@
             document.documentElement.dataset.theme = theme;
         })();
     </script>
-    <link rel="stylesheet" href="css/styles.css?v=6">
     <script type="module" src="js/app.mjs?v=3"></script>
 </head>
 
@@ -59,6 +58,9 @@
             </noscript>
             <p class="reload-notice" id="reloadNotice" role="status"></p>
 
+            <div class="screen-viewport" id="screenViewport">
+                <div class="screen-track" id="screenTrack">
+                    <section class="app-page" id="focusPage" role="tabpanel" aria-labelledby="tab-focusPage">
             <section class="page-intro" aria-labelledby="page-title">
                 <div>
                     <p class="eyebrow"><span class="eyebrow-mark"></span><span id="currentDate">DAILY / TU RITMO, TU VIDA</span></p>
@@ -148,10 +150,22 @@
                             <p class="settings-note">Guardado solo en este dispositivo.</p>
                         </form>
                     </details>
+                    <details class="backup-panel">
+                        <summary><span>COPIA DE SEGURIDAD</span><span class="settings-chevron" aria-hidden="true">＋</span></summary>
+                        <p class="backup-note">El avance se guarda en este navegador. Exporta un archivo para respaldarlo o trasladarlo a otro dispositivo.</p>
+                        <div class="backup-actions">
+                            <button class="transfer-button" type="button" id="exportProgress">Exportar avance</button>
+                            <button class="transfer-button" type="button" id="importProgress">Importar avance</button>
+                            <input id="progressFile" type="file" accept=".json,application/json" hidden>
+                        </div>
+                        <p class="transfer-status" id="transferStatus" role="status" aria-live="polite"></p>
+                    </details>
                     <p class="live-status" id="liveStatus" role="status" aria-live="polite"></p>
                 </section>
             </div>
+                    </section>
 
+                    <section class="app-page" id="balancePage" role="tabpanel" aria-labelledby="tab-balancePage" aria-hidden="true" inert>
             <section class="stats-grid" id="summary" aria-label="Resumen de tus pausas">
                 <article class="stat-card">
                     <span class="stat-label">SESIONES</span>
@@ -185,6 +199,24 @@
                 </article>
             </section>
 
+            <section class="reflection-panel" aria-labelledby="reflection-title">
+                <div class="reflection-copy">
+                    <p class="eyebrow">EL TIEMPO QUE VIENE</p>
+                    <h2 id="reflection-title">El ritmo de hoy también dibuja el futuro.</h2>
+                    <p id="projectionText">Cuando registres sesiones, aquí verás una proyección basada en tus pausas reales.</p>
+                </div>
+                <div class="reflection-number">
+                    <strong id="remainingWeeks">—</strong>
+                    <span>semanas estimadas<br>por delante</span>
+                </div>
+                <div class="reflection-number">
+                    <strong id="projectedPauses">—</strong>
+                    <span>pausas posibles<br>a tu ritmo actual</span>
+                </div>
+            </section>
+                    </section>
+
+                    <section class="app-page" id="calendarPage" role="tabpanel" aria-labelledby="tab-calendarPage" aria-hidden="true" inert>
             <section class="calendar-panel panel" id="calendar" aria-labelledby="calendar-title">
                 <div class="calendar-heading">
                     <div>
@@ -215,26 +247,9 @@
                     <span id="weekCount">— semanas vividas</span>
                 </div>
             </section>
+                    </section>
 
-            <section class="reflection-panel" aria-labelledby="reflection-title">
-                <div class="reflection-copy">
-                    <p class="eyebrow">EL TIEMPO QUE VIENE</p>
-                    <h2 id="reflection-title">El ritmo de hoy también dibuja el futuro.</h2>
-                    <p id="projectionText">Cuando registres sesiones, aquí verás una proyección basada en tus pausas reales.</p>
-                </div>
-                <div class="reflection-number">
-                    <strong id="remainingWeeks">—</strong>
-                    <span>semanas estimadas<br>por delante</span>
-                </div>
-                <div class="reflection-number">
-                    <strong id="projectedPauses">—</strong>
-                    <span>pausas posibles<br>a tu ritmo actual</span>
-                </div>
-            </section>
-
-            <button type="button" class="scroll-hint" id="btnScroll">
-                <span class="scroll-arrow" aria-hidden="true">↓</span><span>Sobre Healthy-Focus</span>
-            </button>
+                    <section class="app-page" id="aboutPage" role="tabpanel" aria-labelledby="tab-aboutPage" aria-hidden="true" inert>
             <section class="descripcion" id="about" aria-labelledby="descripcion-title">
                 <div class="description-title">
                     <span class="eyebrow">TRABAJO CON MÁS AIRE</span>
@@ -252,6 +267,9 @@
                         parar, visión borrosa o dolor articular fuerte, detente y busca atención médica.</p>
                 </div>
             </section>
+                    </section>
+                </div>
+            </div>
         </main>
 
         <footer class="footer">

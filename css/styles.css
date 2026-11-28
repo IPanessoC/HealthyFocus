@@ -1,7 +1,8 @@
-@import url("./tokens.css?v=2");
-@import url("./layout.css?v=2");
-@import url("./timer.css?v=2");
-@import url("./balance.css?v=1");
-@import url("./calendar.css?v=3");
-@import url("./dialogs.css?v=2");
-@import url("./responsive.css?v=5");
+@import "./tokens.css";
+@import "./layout.css";
+@import "./timer.css";
+@import "./balance.css";
+@import "./calendar.css";
+@import "./dialogs.css";
+@import "./navigation.css";
+@import "./responsive.css";

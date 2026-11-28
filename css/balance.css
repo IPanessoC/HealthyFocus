@@ -129,13 +129,15 @@
 }
 
 .settings-panel,
-.session-history {
+.session-history,
+.backup-panel {
     margin-top: 7px;
     border-top: 1px solid var(--line);
 }
 
 .settings-panel summary,
-.session-history summary {
+.session-history summary,
+.backup-panel summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -149,7 +151,8 @@
 }
 
 .settings-panel summary::-webkit-details-marker,
-.session-history summary::-webkit-details-marker {
+.session-history summary::-webkit-details-marker,
+.backup-panel summary::-webkit-details-marker {
     display: none;
 }
 
@@ -160,7 +163,8 @@
 }
 
 .settings-panel[open] .settings-chevron,
-.session-history[open] .settings-chevron {
+.session-history[open] .settings-chevron,
+.backup-panel[open] .settings-chevron {
     transform: rotate(45deg);
 }
 
@@ -227,6 +231,43 @@
     margin: -4px 0 0;
     color: var(--muted);
     font-size: 8px;
+}
+
+.backup-note {
+    margin: 8px 0 10px;
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+.backup-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.transfer-button {
+    min-height: 36px;
+    padding: 6px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--surface-raised);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.transfer-button:hover {
+    border-color: var(--coral-text);
+}
+
+.transfer-status {
+    min-height: 14px;
+    margin: 8px 0 0;
+    color: var(--ink-soft);
+    font-size: 9px;
+    line-height: 1.45;
 }
 
 .session-history {

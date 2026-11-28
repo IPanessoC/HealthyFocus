@@ -1,5 +1,6 @@
 import { dateKey, mondayOf, parseDate, todayUtcDate } from './model.mjs?v=2';
 import { createInitialState, loadState, saveState } from './storage.mjs';
+import { initProgressTransfer } from './transfer-controller.mjs';
 import { renderAll, setStatus } from './view.mjs?v=3';
 
 const $ = (id) => document.getElementById(id);
@@ -132,6 +133,24 @@ function applyLoadedState() {
   if (!state.birthDate) els.settingsPanel.open = true;
 }
 
+function replaceImportedState(importedState) {
+  const error = saveState(importedState);
+  if (error) {
+    setStatus('No se pudo guardar la copia importada. El avance actual se conserva.');
+    return false;
+  }
+
+  state = importedState;
+  els.birthDate.value = state.birthDate;
+  els.lifeExpectancy.value = String(state.lifeExpectancy);
+  els.settingsPanel.open = !state.birthDate;
+  $('calendarScroll').dataset.positioned = '';
+  resetPauseCounts();
+  render();
+  setStatus('El avance importado ya está guardado en este navegador.');
+  return true;
+}
+
 function bindEvents() {
   els.settingsForm.addEventListener('submit', saveSettings);
   els.birthDate.addEventListener('input', () => els.birthDate.setCustomValidity(''));
@@ -147,5 +166,9 @@ function bindEvents() {
 export function initDaily() {
   applyLoadedState();
   bindEvents();
+  initProgressTransfer({
+    getState: () => state,
+    replaceState: replaceImportedState,
+  });
   render();
 }

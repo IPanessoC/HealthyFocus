@@ -3,7 +3,7 @@
     min-height: 100vh;
     min-height: 100dvh;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto auto 1fr auto;
     isolation: isolate;
     overflow: clip;
     padding: var(--safe-top) max(20px, env(safe-area-inset-right, 0px)) var(--safe-bottom) max(20px, env(safe-area-inset-left, 0px));
@@ -154,6 +154,7 @@
     position: relative;
     z-index: 1;
     width: min(100%, 1120px);
+    min-width: 0;
     margin: 0 auto;
     padding: 55px 0 72px;
 }
@@ -261,25 +262,6 @@ h1 > span {
     border-radius: 5px;
     background: var(--surface);
     box-shadow: var(--shadow);
-}
-
-.scroll-hint {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 40px auto 16px;
-    padding: 6px 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: 30px;
-    background: var(--surface);
-    color: var(--ink-soft);
-    cursor: pointer;
-    font-size: 9px;
-}
-
-.scroll-arrow {
-    color: var(--coral-text);
-    font-size: 15px;
 }
 
 .descripcion {
