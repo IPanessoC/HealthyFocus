@@ -4,53 +4,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Healthy-Focus | Cronómetro de pausas activas</title>
+    <title>Healthy-Focus Daily | Cronómetro y hábitos saludables</title>
     <meta name="description"
-        content="Cronómetro saludable con pausas activas para trabajar frente a la pantalla sin descuidar la postura.">
+        content="Cronómetro de pausas activas y registro semanal de hábitos saludables. Cuida tu ritmo, una semana a la vez.">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#FFFDF5">
+    <meta name="theme-color" content="#f6f1e6">
     <link rel="icon" href="assets/logo.png" type="image/png">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
-    <!-- Aplica el tema guardado o el del sistema antes del primer renderizado -->
     <script>
-        (function () {
-            var tema = null;
-            try { tema = localStorage.getItem('tema'); } catch (e) { /* Almacenamiento no disponible */ }
-            if (tema !== 'light' && tema !== 'dark') {
-                tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        (() => {
+            let theme = null;
+            try { theme = localStorage.getItem('tema'); } catch { /* El tema del sistema sigue disponible. */ }
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
             }
-            document.documentElement.dataset.theme = tema;
+            document.documentElement.dataset.theme = theme;
         })();
     </script>
-
     <link rel="stylesheet" href="css/styles.css">
-
     <script src="js/pausas.js" defer></script>
+    <script src="js/daily.js" defer></script>
     <script src="js/main.js" defer></script>
 </head>
 
 <body>
     <div class="app-shell" id="appShell">
-        <div class="color-blocks" aria-hidden="true">
-            <div class="block block-1"></div>
-            <div class="block block-2"></div>
-            <div class="block block-3"></div>
-            <div class="block block-4"></div>
-        </div>
-
+        <div class="page-grid" aria-hidden="true"></div>
         <header class="nav">
             <button type="button" class="btn btn-logo" id="btnLogo" title="Reiniciar cronómetro"
                 aria-label="Reiniciar cronómetro Healthy-Focus">
                 <img class="logo-icon" src="assets/logo.png" alt="" width="38" height="38">
-                <span class="logo-word">Healthy-Focus</span>
+                <span class="logo-word">HEALTHY<span>—</span>FOCUS</span>
             </button>
-
+            <span class="nav-edition"><i aria-hidden="true"></i> DAILY PRACTICE / 01</span>
             <div class="nav-actions">
                 <button type="button" class="btn btn-theme" id="btnTheme" aria-label="Modo oscuro"
                     aria-pressed="false">
@@ -66,101 +57,197 @@
 
         <main class="main">
             <noscript>
-                <p class="reload-notice">Healthy-Focus requiere JavaScript para funcionar.</p>
+                <p class="reload-notice">Healthy-Focus Daily requiere JavaScript para funcionar.</p>
             </noscript>
             <p class="reload-notice" id="reloadNotice" role="status"></p>
 
-            <div class="contenido">
-                <section class="card" aria-label="Cronómetro">
-                    <div class="card-top">
-                        <span class="eyebrow"><span aria-hidden="true">⏱</span> CRONÓMETRO</span>
+            <section class="page-intro" aria-labelledby="page-title">
+                <div>
+                    <p class="eyebrow"><span class="eyebrow-mark"></span><span id="currentDate">DAILY / TU RITMO, TU VIDA</span></p>
+                    <h1 id="page-title">Encuentra tu<br><span>ritmo.</span></h1>
+                    <p class="intro-text">Cuida tu energía mientras trabajas. Y haz espacio para lo que te hace bien.</p>
+                </div>
+                <aside class="weekly-thought" aria-live="polite">
+                    <span class="quote-mark" aria-hidden="true">“</span>
+                    <p id="weeklyQuote">Esta semana no vuelve.</p>
+                    <span class="quote-label">RECORDATORIO DE LA SEMANA</span>
+                </aside>
+            </section>
+
+            <div class="daily-layout">
+                <section class="timer-card" aria-label="Cronómetro de pausas activas">
+                    <div class="timer-card-top">
+                        <span class="timer-label"><span class="timer-glyph" aria-hidden="true">◷</span> FOCUS TIMER</span>
                         <span class="badge badge-ready" id="badge" aria-live="polite">
                             <span class="dot" aria-hidden="true"></span>
                             <span id="badgeTexto">Listo</span>
                         </span>
                     </div>
-
-                    <div class="time-wrap">
+                    <div class="timer-display">
                         <p class="time" id="time" role="timer">00:00:00</p>
-                        <p class="time-hint">HH:MM:SS &nbsp;·&nbsp; SIN LÍMITE</p>
+                        <p class="time-hint">HH : MM : SS <span>—</span> SIN LÍMITE</p>
                     </div>
-
-                    <div class="total-box" id="totalBox">0 S EN TOTAL</div>
-
-                    <p class="proxima-pausa" id="proximaPausa">Al iniciar, postura inicial. Luego, ciclo de 2 horas,
-                        sin reiniciar.</p>
-
+                    <div class="timer-divider">
+                        <span class="live-pulse" aria-hidden="true"></span>
+                        <span id="totalBox">0 S EN TOTAL</span>
+                        <span class="timer-divider-line"></span>
+                        <span class="timer-cycle">CICLO DE PAUSAS · 02 H</span>
+                    </div>
+                    <p class="proxima-pausa" id="proximaPausa">Al iniciar, postura inicial. Luego, ciclo de 2 horas, sin reiniciar.</p>
                     <div class="controls">
                         <button type="button" class="btn btn-start" id="btnToggle">
-                            <span id="toggleIcon" aria-hidden="true">▶</span>
+                            <span class="control-icon" id="toggleIcon" aria-hidden="true">▶</span>
                             <span id="toggleTexto">Iniciar</span>
                         </button>
                         <button type="button" class="btn btn-stop" id="btnStop" disabled>
-                            <span aria-hidden="true">■</span>
-                            <span>Parar</span>
+                            <span aria-hidden="true">■</span><span>Parar</span>
                         </button>
+                        <span class="timer-hint-key"><kbd>ESPACIO</kbd> iniciar / pausar</span>
                     </div>
-
-                    <p class="shortcut-note">Pulsa <kbd>Espacio</kbd> o <kbd>Enter</kbd> para Iniciar / Pausar</p>
+                    <span class="timer-stamp" aria-hidden="true">HF—001</span>
                 </section>
 
-                <div class="contenido__lateral">
-                    <button type="button" class="scroll-hint" id="btnScroll">
-                        <span class="scroll-arrow" aria-hidden="true">↓</span>
-                        <span>Desliza para ver la descripción</span>
+                <section class="habit-panel panel" aria-labelledby="habit-title">
+                    <div class="habit-topline">
+                        <span class="eyebrow">DAILY CHECK-IN</span>
+                        <span class="habit-index">SESSIONS / WK</span>
+                    </div>
+                    <div class="habit-symbol" aria-hidden="true">✳</div>
+                    <h2 id="habit-title">Un hábito, a tu manera.</h2>
+                    <p class="habit-progress" id="weekProgress">Configura tu hábito para comenzar a registrar.</p>
+                    <button class="session-button" id="btnSession" type="button" disabled>
+                        <span aria-hidden="true">＋</span> Registrar sesión
                     </button>
-
-                    <section class="descripcion" id="descripcion" aria-labelledby="descripcion-title">
-                        <span class="descripcion-eyebrow">DESCRIPCIÓN</span>
-                        <h2 id="descripcion-title">¿Qué es Healthy-Focus?</h2>
-                        <p>Es un cronómetro de pausas activas para trabajar frente a la pantalla sin pasar horas
-                            seguidas en la misma postura. Mide tu tiempo de trabajo en HH:MM:SS, sin límite, y te avisa
-                            cuando toca moverte, ajustar la postura y descansar la vista. Tú sigues con tu tarea; el
-                            cronómetro se encarga de los avisos.</p>
-                        <p>Al pulsar Iniciar, primero aparece la postura inicial de 30 segundos. El cronómetro queda en
-                            pausa durante cada pausa y se reanuda solo al terminar. El ciclo dura 2 horas y se repite
-                            sin reiniciar el cronómetro: postura a los 0 y 15 minutos, micropausa de 1 minuto a los 30,
-                            postura a los 45, micropausa de 2 minutos a los 60, postura a los 75, pausa activa de 5
-                            minutos a los 90, postura a los 105 y pausa larga de 10 minutos a los 120. Después vuelve a
-                            empezar en 135, 150 y así sucesivamente.</p>
-                        <p>Cada pausa incluye imagen, pasos cortos, cuenta regresiva y barra de progreso. Puedes
-                            terminarla antes o, en la postura y en las micropausas, posponerla 5 minutos de trabajo. Si
-                            aparece dolor en el pecho, mareo intenso, falta de aire que no cede al parar, visión borrosa
-                            o dolor articular fuerte, detente y busca atención médica.</p>
-
-                        <div class="descripcion-cards">
-                            <article class="descripcion-card">
-                                <h3>Pausas activas</h3>
-                                <p>Avisos para ponerte de pie, moverte, estirar y ajustar la postura, sin salir de tu
-                                    sesión.</p>
-                            </article>
-                            <article class="descripcion-card">
-                                <h3>Ciclo de 2 horas</h3>
-                                <p>El ciclo se repite solo, sin reiniciar el tiempo. Siempre sabes cuál es la próxima
-                                    pausa y cuánto falta.</p>
-                            </article>
-                            <article class="descripcion-card">
-                                <h3>Preciso y sin límite</h3>
-                                <p>Tiempo exacto en HH:MM:SS, con controles simples: Iniciar o Pausar con Espacio o
-                                    Enter, Parar y reiniciar con el logo.</p>
-                            </article>
-                        </div>
-                    </section>
-                </div>
+                    <button class="undo-button" id="btnUndo" type="button" hidden>Deshacer última sesión</button>
+                    <details class="settings-panel" id="settingsPanel">
+                        <summary><span>CONFIGURAR HÁBITO</span><span class="settings-chevron" aria-hidden="true">＋</span></summary>
+                        <form id="settingsForm" class="settings-form">
+                            <label class="field">
+                                <span>Fecha de nacimiento</span>
+                                <input id="birthDate" name="birthDate" type="date" required>
+                            </label>
+                            <label class="field">
+                                <span>Expectativa de vida <small>años</small></span>
+                                <input id="lifeExpectancy" name="lifeExpectancy" type="number" min="1" max="120" value="80"
+                                    required>
+                            </label>
+                            <label class="field field-activity">
+                                <span>Hábito saludable</span>
+                                <input id="activity" name="activity" type="text" maxlength="60" placeholder="Ej. caminar"
+                                    required>
+                            </label>
+                            <label class="field">
+                                <span>Meta semanal <small>sesiones</small></span>
+                                <input id="weeklyGoal" name="weeklyGoal" type="number" min="1" max="14" value="3" required>
+                            </label>
+                            <button class="save-button" type="submit">Guardar ajustes <span aria-hidden="true">↗</span></button>
+                            <p class="settings-note">Guardado solo en este dispositivo.</p>
+                        </form>
+                    </details>
+                    <p class="live-status" id="liveStatus" role="status" aria-live="polite"></p>
+                </section>
             </div>
+
+            <section class="stats-grid" aria-label="Resumen de tu hábito">
+                <article class="stat-card">
+                    <span class="stat-label">SESIONES</span>
+                    <strong class="stat-value" id="totalSessions">—</strong>
+                    <span class="stat-note">desde que empezaste</span>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">RACHA ACTUAL</span>
+                    <strong class="stat-value" id="currentStreak">—</strong>
+                    <span class="stat-note">semanas con meta cumplida</span>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">MEJOR RACHA</span>
+                    <strong class="stat-value" id="bestStreak">—</strong>
+                    <span class="stat-note">semanas consecutivas</span>
+                </article>
+                <article class="stat-card stat-card-accent">
+                    <span class="stat-label">SEMANAS CUMPLIDAS</span>
+                    <strong class="stat-value" id="completionRate">—</strong>
+                    <span class="stat-note" id="completionNote">de las semanas registradas</span>
+                </article>
+            </section>
+
+            <section class="calendar-panel panel" aria-labelledby="calendar-title">
+                <div class="calendar-heading">
+                    <div>
+                        <p class="eyebrow">MEMENTO MORI / SEMANAS DE VIDA</p>
+                        <h2 id="calendar-title">El hábito deja huella.</h2>
+                    </div>
+                    <div class="calendar-meta" id="calendarMeta">52 semanas × 80 años</div>
+                </div>
+                <div class="legend" aria-label="Leyenda del calendario">
+                    <span><i class="legend-swatch legend-empty"></i>Sin sesiones</span>
+                    <span><i class="legend-swatch legend-low"></i>En camino</span>
+                    <span><i class="legend-swatch legend-mid"></i>Cerca de la meta</span>
+                    <span><i class="legend-swatch legend-full"></i>Meta cumplida</span>
+                    <span><i class="legend-swatch legend-projection"></i>Proyección</span>
+                </div>
+                <div class="calendar-scroll" id="calendarScroll" tabindex="0"
+                    aria-label="Calendario de semanas de vida. Desplázate para recorrerlo.">
+                    <div class="calendar-axis" id="calendarAxis" aria-hidden="true"></div>
+                    <div class="life-grid" id="lifeGrid" aria-label="Semanas de vida"></div>
+                    <div class="calendar-empty" id="calendarEmpty">
+                        <span class="empty-icon" aria-hidden="true">✳</span>
+                        <p>Añade tu fecha de nacimiento para ver tu calendario.</p>
+                    </div>
+                </div>
+                <div class="calendar-footer">
+                    <span><i class="current-marker" aria-hidden="true"></i>Semana actual — también puedes registrar aquí</span>
+                    <span id="weekCount">— semanas vividas</span>
+                </div>
+            </section>
+
+            <section class="reflection-panel" aria-labelledby="reflection-title">
+                <div class="reflection-copy">
+                    <p class="eyebrow">EL TIEMPO QUE VIENE</p>
+                    <h2 id="reflection-title">El ritmo de hoy también dibuja el futuro.</h2>
+                    <p id="projectionText">Cuando registres algunas semanas, aquí verás una proyección basada en tu ritmo real.</p>
+                </div>
+                <div class="reflection-number">
+                    <strong id="remainingWeeks">—</strong>
+                    <span>semanas estimadas<br>por delante</span>
+                </div>
+                <div class="reflection-number">
+                    <strong id="projectedSessions">—</strong>
+                    <span>sesiones posibles<br>a tu ritmo actual</span>
+                </div>
+            </section>
+
+            <button type="button" class="scroll-hint" id="btnScroll">
+                <span class="scroll-arrow" aria-hidden="true">↓</span><span>Sobre Healthy-Focus</span>
+            </button>
+            <section class="descripcion" id="descripcion" aria-labelledby="descripcion-title">
+                <div class="description-title">
+                    <span class="eyebrow">TRABAJO CON MÁS AIRE</span>
+                    <h2 id="descripcion-title">El foco también necesita pausas.</h2>
+                </div>
+                <div class="description-copy">
+                    <p>Healthy-Focus mide tu tiempo de trabajo en HH:MM:SS, sin límite, y te avisa cuándo moverte,
+                        ajustar la postura y descansar la vista. El cronómetro se detiene durante cada pausa y se
+                        reanuda automáticamente al terminar.</p>
+                    <p>El ciclo comienza con una postura inicial de 30 segundos. Después: postura cada 15 minutos,
+                        micropausas de 1 y 2 minutos, una pausa activa de 5 minutos y una pausa larga de 10 minutos.
+                        El ciclo se repite sin reiniciar el cronómetro. Puedes terminar una pausa antes o posponer
+                        5 minutos las de postura y micropausa.</p>
+                    <p class="safety-note">Si aparece dolor en el pecho, mareo intenso, falta de aire que no cede al
+                        parar, visión borrosa o dolor articular fuerte, detente y busca atención médica.</p>
+                </div>
+            </section>
         </main>
 
         <footer class="footer">
             <div class="footer-left">
-                <img class="logo-icon" src="assets/logo.png" alt="" width="38" height="38">
-                <strong>Healthy-Focus</strong>
-                <span class="footer-tag">sin límite · preciso · minimalista</span>
+                <img class="logo-icon" src="assets/logo.png" alt="" width="30" height="30">
+                <strong>HEALTHY—FOCUS</strong><span class="footer-tag">DAILY PRACTICE</span>
             </div>
-            <p class="footer-right">Espacio / Enter = Iniciar / Pausar • © 2026</p>
+            <p class="footer-right">Haz una pausa. Vuelve a ti. · © 2026</p>
         </footer>
     </div>
 
-    <!-- Diálogo de confirmación de cierre -->
     <dialog class="modal" id="modalCierre" aria-labelledby="modalCierreTitulo"
         aria-describedby="modalCierreDescripcion">
         <div class="modal-head">
@@ -168,14 +255,12 @@
             <button type="button" class="btn btn-modal-x" id="btnCloseModal" aria-label="Cerrar ventana">✕</button>
         </div>
         <h2 id="modalCierreTitulo">¿Cerrar Healthy-Focus?</h2>
-        <p class="modal-desc" id="modalCierreDescripcion">Esta acción cerrará la página web. Si cierras el
-            cronómetro, se perderá el tiempo actual y tendrás que empezar de nuevo al volver.</p>
-
+        <p class="modal-desc" id="modalCierreDescripcion">Esta acción cerrará la página web. Si cierras el cronómetro,
+            se perderá el tiempo actual y tendrás que empezar de nuevo al volver.</p>
         <div class="modal-actions" id="modalActions">
             <button type="button" class="btn btn-cancel" id="btnCancel" autofocus>Cancelar</button>
             <button type="button" class="btn btn-confirm-close" id="btnConfirmClose">Sí, cerrar</button>
         </div>
-
         <div class="fallback" id="fallback" role="alert" hidden>
             <strong>No se pudo cerrar automáticamente.</strong>
             <span>El navegador bloqueó el cierre. Puedes cerrar esta pestaña manualmente con Ctrl+W (o Cmd+W en Mac)
@@ -184,7 +269,6 @@
         </div>
     </dialog>
 
-    <!-- Diálogo de pausa activa -->
     <dialog class="modal modal-pausa" id="modalPausa" aria-labelledby="pausaTitulo"
         aria-describedby="pausaDescripcion">
         <div class="modal-head">
@@ -192,39 +276,28 @@
             <button type="button" class="btn btn-modal-x" id="btnCerrarPausaX"
                 aria-label="Terminar pausa antes">✕</button>
         </div>
-
         <p class="pausa-eyebrow">Pausa activa · Ciclo de 2 horas</p>
         <h2 id="pausaTitulo">Pausa activa</h2>
         <p class="pausa-duracion" id="pausaDuracion"></p>
-
         <div class="pausa-cuenta">
             <p class="pausa-cuenta-numero" id="pausaCuenta">00:00</p>
             <p class="pausa-cuenta-texto">El cronómetro está en pausa. Se reanuda solo al terminar.</p>
-            <div class="pausa-progreso" aria-hidden="true">
-                <div class="pausa-barra" id="pausaBarra"></div>
-            </div>
+            <div class="pausa-progreso" aria-hidden="true"><div class="pausa-barra" id="pausaBarra"></div></div>
         </div>
-
         <figure class="pausa-figura">
             <img id="pausaImagen" src="assets/postura-inicial.png" decoding="async"
                 alt="Persona sentada frente al computador con la espalda recta y los pies apoyados">
             <figcaption id="pausaImagenCaption"></figcaption>
         </figure>
-
         <p class="modal-desc" id="pausaDescripcion"></p>
-
         <ul class="pausa-pasos" id="pausaPasos"></ul>
-
         <p class="pausa-nota" id="pausaNota" hidden></p>
-
         <p class="pausa-seguridad"><strong>Señal para detenerte:</strong> si aparece dolor en el pecho, mareo
             intenso, falta de aire que no cede al parar, visión borrosa o dolor articular fuerte, detente y busca
             atención médica.</p>
-
         <div class="modal-actions">
             <button type="button" class="btn btn-cancel" id="btnPosponerPausa">Posponer 5 min</button>
-            <button type="button" class="btn btn-confirm-close" id="btnTerminarPausa" autofocus>Terminar
-                pausa</button>
+            <button type="button" class="btn btn-confirm-close" id="btnTerminarPausa" autofocus>Terminar pausa</button>
         </div>
         <p class="pausa-ayuda" id="pausaAyuda"></p>
     </dialog>

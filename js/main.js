@@ -61,21 +61,14 @@
   const descripcion = $('descripcion');
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
 
-  /* ------------------------------------------------------------------
-     Estado
-     status: ready | running | paused | stopped | pausa
-     ------------------------------------------------------------------ */
   let status = 'ready';
-  let elapsed = 0; // Milisegundos mostrados en pantalla.
-  let baseElapsed = 0; // Milisegundos acumulados antes del último inicio.
-  let startAt = 0; // Valor de performance.now() en el último inicio.
+  let elapsed = 0;
+  let baseElapsed = 0;
+  let startAt = 0;
   let lastSecond = -1;
   let intervalId = null;
   let noticeTimer = null;
 
-  /* ------------------------------------------------------------------
-     Formato
-     ------------------------------------------------------------------ */
   const pad2 = (n) => String(n).padStart(2, '0');
 
   function formatTime(ms) {
@@ -93,9 +86,6 @@
     return `${Math.floor(totalSeg / 3600)} H EN TOTAL`;
   }
 
-  /* ------------------------------------------------------------------
-     Renderizado
-     ------------------------------------------------------------------ */
   function render() {
     timeEl.textContent = formatTime(elapsed);
     totalBox.textContent = formatTotal(elapsed);
@@ -107,14 +97,10 @@
     toggleTexto.textContent = etiquetas[status] ?? 'Iniciar';
     toggleIcon.textContent = status === 'running' || status === 'pausa' ? '⏸' : '▶';
 
-    // Durante una pausa activa solo su diálogo puede reanudar el cronómetro.
     btnToggle.disabled = status === 'pausa';
     btnStop.disabled = status === 'ready' || status === 'stopped' || status === 'pausa';
   }
 
-  /* ------------------------------------------------------------------
-     Control del tiempo
-     ------------------------------------------------------------------ */
   function detenerLoop() {
     if (intervalId === null) return;
     clearInterval(intervalId);
@@ -145,7 +131,6 @@
     render();
   }
 
-  /** Suma el tiempo transcurrido desde el último inicio y detiene el temporizador. */
   function acumular() {
     baseElapsed += performance.now() - startAt;
     elapsed = baseElapsed;
@@ -190,9 +175,6 @@
     render();
   }
 
-  /* ------------------------------------------------------------------
-     Integración con pausas.js
-     ------------------------------------------------------------------ */
   window.addEventListener('pausa:solicitar-pausa', () => {
     if (status !== 'running') return;
     acumular();
@@ -205,14 +187,10 @@
     start();
   });
 
-  // Al volver a la pestaña se comprueba el tiempo sin esperar al siguiente ciclo.
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) tick();
   });
 
-  /* ------------------------------------------------------------------
-     Reinicio
-     ------------------------------------------------------------------ */
   function mostrarAviso(texto) {
     reloadNotice.textContent = texto;
     clearTimeout(noticeTimer);
@@ -231,9 +209,6 @@
     mostrarAviso('Cronómetro reiniciado');
   }
 
-  /* ------------------------------------------------------------------
-     Tema visual
-     ------------------------------------------------------------------ */
   function aplicarTema(tema, persistir) {
     root.dataset.theme = tema;
     btnTheme.setAttribute('aria-pressed', String(tema === 'dark'));
@@ -247,9 +222,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------
-     Diálogo de cierre
-     ------------------------------------------------------------------ */
   function abrirModalCierre() {
     fallback.hidden = true;
     modalActions.hidden = false;
@@ -262,14 +234,12 @@
 
   function confirmarCierre() {
     window.close();
-    // Si el navegador bloquea window.close(), se muestra una alternativa manual.
     setTimeout(() => {
       modalActions.hidden = true;
       fallback.hidden = false;
     }, ESPERA_CIERRE_MS);
   }
 
-  // Un clic sobre el fondo (::backdrop) se registra con el propio diálogo como destino.
   modalCierre.addEventListener('click', (e) => {
     if (e.target !== modalCierre) return;
     const r = modalCierre.getBoundingClientRect();
@@ -278,9 +248,6 @@
     if (!dentro) cerrarModalCierre();
   });
 
-  /* ------------------------------------------------------------------
-     Eventos de la interfaz
-     ------------------------------------------------------------------ */
   btnToggle.addEventListener('click', toggle);
   btnStop.addEventListener('click', stop);
   btnLogo.addEventListener('click', reiniciar);
@@ -294,28 +261,22 @@
   btnFallback.addEventListener('click', cerrarModalCierre);
   btnConfirmClose.addEventListener('click', confirmarCierre);
 
-  // El desplazamiento respeta prefers-reduced-motion mediante la regla CSS scroll-behavior.
   btnScroll.addEventListener('click', () => {
     descripcion.scrollIntoView({ block: 'start' });
   });
 
-  // Espacio o Enter alternan Iniciar / Pausar cuando el foco no está en un control.
   window.addEventListener('keydown', (e) => {
     const esTeclaDeControl = e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter';
     if (!esTeclaDeControl || e.defaultPrevented || e.repeat) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (status === 'pausa' || document.querySelector('dialog[open]')) return;
 
-    // Los controles nativos gestionan su propio clic con estas teclas.
     if (e.target instanceof Element && e.target.closest('button, a, input, select, textarea, summary')) return;
 
     if (e.code === 'Space') e.preventDefault();
     toggle();
   });
 
-  /* ------------------------------------------------------------------
-     Inicialización
-     ------------------------------------------------------------------ */
   aplicarTema(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
   render();
 })();
