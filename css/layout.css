@@ -14,7 +14,7 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(90deg, transparent calc(100% - 1px), rgb(22 46 53 / .035) 100%);
+    background: linear-gradient(90deg, transparent calc(100% - 1px), var(--pattern) 100%);
     background-size: 64px 100%;
     mask-image: linear-gradient(to bottom, black, transparent 80%);
 }
@@ -69,17 +69,17 @@
 
 .btn-logo {
     padding: 5px 11px 5px 5px;
-    border-color: var(--ink);
+    border-color: var(--on-lime);
     background: var(--lime);
-    color: var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
+    color: var(--on-lime);
+    box-shadow: 3px 3px 0 var(--on-lime);
 }
 
 .logo-icon {
     width: 32px;
     height: 32px;
     flex: none;
-    border: 1px solid var(--ink);
+    border: 1px solid var(--on-lime);
     background: #fff;
     object-fit: contain;
 }
@@ -91,7 +91,7 @@
 }
 
 .logo-word span {
-    color: var(--coral-text);
+    color: var(--on-lime-accent);
 }
 
 .nav-edition {
@@ -162,9 +162,9 @@
 .reload-notice {
     margin: 0 0 18px;
     padding: 10px 14px;
-    border: 2px solid var(--ink);
+    border: 2px solid var(--on-lime);
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-lime);
     font-weight: 700;
 }
 

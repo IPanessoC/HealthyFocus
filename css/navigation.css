@@ -27,15 +27,19 @@
 }
 
 .app-navigation__tab[aria-selected="true"] {
-    border-color: var(--ink);
+    border-color: var(--on-lime);
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-lime);
 }
 
 .app-navigation__icon {
     color: var(--coral-text);
     font-size: 17px;
     line-height: 1;
+}
+
+.app-navigation__tab[aria-selected="true"] .app-navigation__icon {
+    color: var(--on-lime-accent);
 }
 
 .app-navigation__label {
@@ -45,7 +49,7 @@
 .screen-viewport {
     position: relative;
     width: 100%;
-    overflow: clip;
+    overflow: visible;
     perspective: 16000px;
     perspective-origin: center center;
     transform-style: preserve-3d;
@@ -64,7 +68,7 @@
     top: 0;
     left: 0;
     width: 100%;
-    min-height: 100%;
+    display: flow-root;
     backface-visibility: hidden;
     transform-origin: 50% 50%;
 }
@@ -99,7 +103,7 @@
         padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
         border-top: 1px solid var(--line-strong);
         background: var(--surface);
-        box-shadow: 0 -4px 16px rgb(22 46 53 / .08);
+        box-shadow: 0 -4px 16px color-mix(in srgb, var(--ink), transparent 92%);
     }
 
     .app-navigation__tab {
@@ -117,6 +121,11 @@
         border-color: transparent;
         border-radius: 4px;
         background: color-mix(in srgb, var(--lime), transparent 68%);
+        color: var(--ink);
+    }
+
+    .app-navigation__tab[aria-selected="true"] .app-navigation__icon {
+        color: var(--coral-text);
     }
 
     .screen-viewport {

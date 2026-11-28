@@ -60,23 +60,23 @@
 }
 
 .legend-low {
-    border-color: #bed0b1;
-    background: #d3e1c8;
+    border-color: var(--sage-level-1);
+    background: var(--sage-level-1);
 }
 
 .legend-mid {
-    border-color: #8da981;
-    background: #9db58f;
+    border-color: var(--sage-level-2);
+    background: var(--sage-level-2);
 }
 
 .legend-high {
-    border-color: #779574;
-    background: #89a67f;
+    border-color: var(--sage-level-3);
+    background: var(--sage-level-3);
 }
 
 .legend-full {
-    border-color: var(--sage-deep);
-    background: var(--sage-deep);
+    border-color: var(--sage-level-4);
+    background: var(--sage-level-4);
 }
 
 .legend-projection {
@@ -152,8 +152,8 @@
 }
 
 .week-level-1 {
-    border-color: #c7d7bc;
-    background: #d6e2cb;
+    border-color: var(--sage-level-1);
+    background: var(--sage-level-1);
 }
 
 .week-level-0 {
@@ -162,18 +162,18 @@
 }
 
 .week-level-2 {
-    border-color: #a7bd99;
-    background: #b5cba7;
+    border-color: var(--sage-level-2);
+    background: var(--sage-level-2);
 }
 
 .week-level-3 {
-    border-color: #779574;
-    background: #89a67f;
+    border-color: var(--sage-level-3);
+    background: var(--sage-level-3);
 }
 
 .week-level-4 {
-    border-color: var(--sage-deep);
-    background: var(--sage-deep);
+    border-color: var(--sage-level-4);
+    background: var(--sage-level-4);
 }
 
 .week-untracked {
@@ -217,19 +217,19 @@
 }
 
 .week-current.week-level-1 {
-    background: #d6e2cb;
+    background: var(--sage-level-1);
 }
 
 .week-current.week-level-2 {
-    background: #b5cba7;
+    background: var(--sage-level-2);
 }
 
 .week-current.week-level-3 {
-    background: #89a67f;
+    background: var(--sage-level-3);
 }
 
 .week-current.week-level-4 {
-    background: var(--sage-deep);
+    background: var(--sage-level-4);
 }
 
 .calendar-empty {
@@ -289,7 +289,7 @@
     border-radius: 4px;
     background: var(--navy);
     box-shadow: 5px 5px 0 var(--navy-deep);
-    color: #f7f4e8;
+    color: var(--on-dark);
 }
 
 .reflection-copy .eyebrow {
@@ -305,7 +305,7 @@
 .reflection-copy > p:last-child {
     max-width: 480px;
     margin: 0;
-    color: #d0d8ce;
+    color: var(--on-dark-soft);
     font-size: 10px;
     line-height: 1.65;
 }
@@ -329,7 +329,7 @@
 
 .reflection-number span {
     margin-top: 3px;
-    color: #d0d8ce;
+    color: var(--on-dark-soft);
     font-size: 9px;
     line-height: 1.45;
 }

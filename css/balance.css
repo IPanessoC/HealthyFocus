@@ -27,7 +27,7 @@
     margin-top: 19px;
     border-radius: 50%;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-lime);
     font-size: 21px;
 }
 
@@ -376,12 +376,12 @@
 .stat-card-accent {
     border: 1px solid var(--lime-dark);
     background: var(--lime);
-    color: var(--ink);
+    color: var(--on-lime);
     box-shadow: 4px 4px 0 var(--lime-dark);
 }
 
 .stat-card-accent .stat-label,
 .stat-card-accent .stat-note,
 .stat-card-accent .stat-value {
-    color: var(--ink);
+    color: var(--on-lime);
 }

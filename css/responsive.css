@@ -2,6 +2,79 @@
     .btn-close__texto {
         display: inline;
     }
+
+    .main {
+        padding: 32px 0 32px;
+    }
+
+    .page-intro {
+        margin-bottom: 24px;
+    }
+
+    h1 {
+        margin: 14px 0 8px;
+        font-size: clamp(44px, 5.2vw, 60px);
+    }
+
+    .daily-layout {
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .balance-panel {
+        padding: 18px 20px 14px;
+    }
+
+    .balance-symbol {
+        width: 35px;
+        height: 35px;
+        margin-top: 12px;
+    }
+
+    .balance-panel h2 {
+        margin: 10px 0 6px;
+    }
+
+    .balance-caption {
+        min-height: 0;
+        margin-bottom: 8px;
+    }
+
+    .health-score {
+        margin: 10px 0 4px;
+    }
+
+    .week-progress {
+        min-height: 0;
+        margin-bottom: 8px;
+    }
+
+    .session-save-note {
+        margin-bottom: 8px;
+        padding: 7px 8px;
+    }
+
+    .last-session {
+        padding: 8px 0;
+    }
+
+    .settings-panel summary,
+    .session-history summary,
+    .backup-panel summary {
+        padding: 8px 0 2px;
+    }
+
+    .settings-form {
+        padding-top: 8px;
+    }
+
+    .backup-note {
+        margin: 6px 0 8px;
+    }
+
+    .footer {
+        min-height: 56px;
+    }
 }
 
 @media (width <= 760px) {

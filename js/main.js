@@ -23,7 +23,7 @@
   'use strict';
 
   const CLAVE_TEMA = 'tema';
-  const COLOR_TEMA = { light: '#FFFDF5', dark: '#0F1B33' };
+  const COLOR_TEMA = { light: '#F3F5EF', dark: '#172320' };
   const INTERVALO_MS = 100;
   const AVISO_MS = 2000;
   const ESPERA_CIERRE_MS = 450;
