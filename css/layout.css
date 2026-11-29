@@ -122,6 +122,20 @@
     box-shadow: 3px 3px 0 var(--ink);
 }
 
+.btn-donate {
+    min-height: 39px;
+    padding: 0 11px;
+    border-color: var(--coral-text);
+    background: var(--coral);
+    color: var(--on-coral);
+    box-shadow: 3px 3px 0 var(--coral-text);
+    font-size: 11px;
+}
+
+.btn-donate > span:first-child {
+    font-size: 15px;
+}
+
 .theme-icon {
     width: 23px;
     height: 23px;

@@ -229,9 +229,19 @@
     }
 
     .btn-theme,
-    .btn-close {
+    .btn-close,
+    .btn-donate {
         width: 35px;
         height: 35px;
+    }
+
+    .btn-donate {
+        min-height: 35px;
+        padding: 0;
+    }
+
+    .btn-donate__texto {
+        display: none;
     }
 
     .btn-close {
