@@ -1,0 +1,20 @@
+{
+  "name": "Healthy-Focus",
+  "short_name": "Healthy-Focus",
+  "description": "Cronómetro de enfoque y valoración semanal de las pausas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f5ef",
+  "theme_color": "#f3f5ef",
+  "categories": ["health", "productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
