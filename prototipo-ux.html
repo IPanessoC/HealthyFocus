@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>HealthyFocus · Prototipo UX</title>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/posture-demo.css">
+  <style>
+    body {
+      font: 1rem/1.5 var(--font);
+    }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .53; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { line-height: 1.13; }
+    .shell { width: min(1040px, calc(100% - 36px)); margin: auto; }
+    .site-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 12px 20px; padding: 18px 0; border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-block; padding: 5px 10px; font-size: 1.18rem; font-weight: 800; letter-spacing: -.04em;
+      border: 2px solid var(--hard-edge); border-radius: var(--radius-control);
+      background: var(--lilac); color: var(--on-lilac); box-shadow: 3px 3px 0 var(--hard-edge);
+    }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 11px; }
+    .btn {
+      min-height: 44px; padding: 8px 13px; border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+      background: var(--surface); color: var(--ink);
+    }
+    .btn.appearance { font-size: .9rem; box-shadow: var(--shadow); }
+    main { padding: clamp(23px, 5vw, 48px) 0 35px; }
+    .intro { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 19px; }
+    .intro h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.85rem, 5vw, 3.05rem); letter-spacing: -.055em; }
+    .intro h1 span { color: var(--coral-text); }
+    .intro p { margin-top: 4px; color: var(--muted); }
+    .stage { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; }
+    .panel { min-width: 0; border-radius: var(--radius-panel); padding: clamp(17px, 3vw, 30px); }
+    .timer {
+      background: radial-gradient(ellipse at 95% 0, color-mix(in srgb, var(--lilac), transparent 81%), transparent 55%), var(--navy);
+      color: var(--on-dark); border: 2px solid var(--hard-edge);
+      box-shadow: var(--shadow-hard), inset 0 1px color-mix(in srgb, var(--lilac), transparent 75%);
+    }
+    .timer :focus-visible { outline-color: var(--lilac); }
+    .timer-head, .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 5px 12px; }
+    .timer-head h2, .panel-head h2 { font-size: 1rem; }
+    .timer-head p {
+      color: var(--on-lilac); background: var(--lilac); font-size: .85rem;
+      padding: 2px 8px; border-radius: 6px;
+    }
+    .clock {
+      font: 500 clamp(2.45rem, 7.5vw, 5rem)/1.12 var(--font-mono);
+      letter-spacing: -.07em; font-variant-numeric: tabular-nums; margin: 13px 0 4px;
+    }
+    .next { min-height: 1.5em; color: var(--on-dark-soft); }
+    .timer .actions { margin-top: 17px; }
+    .btn { font-weight: 650; text-align: center; }
+    .btn:hover:not(:disabled) { text-decoration: underline; text-underline-offset: .21em; }
+    .btn.primary {
+      border: 2px solid var(--hard-edge); background: var(--lime); color: var(--on-lime);
+      box-shadow: var(--shadow-hard);
+    }
+    .btn.primary:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--hard-edge); }
+    .timer .btn.primary { border-color: var(--on-lime); box-shadow: 4px 4px 0 var(--lime-dark); }
+    .timer .btn.primary:active:not(:disabled) { box-shadow: 2px 2px 0 var(--lime-dark); }
+    .timer .btn:not(.primary) { background: transparent; color: var(--on-dark); border-color: currentColor; }
+    .btn.quiet { background: transparent; color: inherit; border-color: transparent; text-decoration: underline; text-underline-offset: .21em; }
+    .test-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 13px; margin: 9px 0 0; font-size: .88rem; color: var(--muted); }
+    .test-actions .btn { padding-inline: 0; }
+    .preferences { display: flex; flex-direction: column; align-items: flex-start; gap: 11px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .preferences h2 { font-size: clamp(1.32rem, 3vw, 1.7rem); letter-spacing: -.035em; }
+    .preferences p { color: var(--muted); }
+    .preferences .btn { margin-top: auto; background: var(--lilac); color: var(--on-lilac); border-color: var(--hard-edge); }
+    .balance { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .balance strong { display: block; font-size: clamp(1.4rem, 3vw, 1.85rem); letter-spacing: -.04em; margin-top: 8px; }
+    .balance p { color: var(--muted); }
+    .history { margin: 8px 0 0; padding-left: 1.25em; }
+    .history li + li { margin-top: 4px; }
+    dialog {
+      width: min(510px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+      padding: 0; border: 2px solid var(--hard-edge); border-radius: var(--radius-panel);
+      background: var(--surface); color: var(--ink); box-shadow: var(--shadow-hard);
+    }
+    dialog::backdrop { background: rgb(22 13 28 / .64); }
+    .dialog-content { padding: clamp(15px, 4vw, 24px); }
+    .dialog-content h2 { font-size: clamp(1.55rem, 4vw, 2rem); letter-spacing: -.045em; }
+    .dialog-content > p { margin: 8px 0; color: var(--muted); }
+    .dialog-content .actions { margin-top: 14px; }
+    .posture-label {
+      margin: 0; padding: 9px 18px;
+      background: var(--coral); color: var(--on-coral); border-bottom: 2px solid var(--hard-edge); font-weight: 720;
+    }
+    .guide-steps { margin: 12px 0; padding-inline-start: 1.25em; }
+    .guide-steps li + li { margin-top: 5px; }
+    .choice-list { border: 0; padding: 0; margin: 12px 0; display: grid; gap: 7px; }
+    .choice { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; min-height: 44px; }
+    .choice input { margin-top: 5px; accent-color: var(--focus); }
+    .choice small { display: block; color: var(--muted); }
+    .choice:has(input:checked) { border-color: var(--focus); background: color-mix(in srgb, var(--lilac), var(--surface) 81%); }
+    .dialog-content > .count {
+      padding: 10px 12px; border-radius: var(--radius-control); border: 1px solid var(--line);
+      background: var(--paper); box-shadow: var(--shadow-inset); color: var(--ink);
+      font: 500 2.3rem/1.2 var(--font-mono); font-variant-numeric: tabular-nums;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 640px) {
+      .stage { grid-template-columns: minmax(0, 1fr); }
+      .panel { border-radius: 14px; }
+      .site-header { padding: 12px 0; }
+    }
+  </style>
+  <script type="module" src="./js/prototipo-ux.mjs"></script>
+</head>
+<body>
+  <header class="shell site-header">
+    <span class="brand">HealthyFocus</span>
+    <button class="btn appearance" id="mode" type="button" aria-pressed="false">Modo oscuro</button>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>Una cosa <span>a la vez.</span></h1>
+        <p>Concéntrate en lo tuyo. HealthyFocus te recuerda hacer una pausa.</p>
+      </div>
+    </div>
+    <div class="stage">
+      <section class="panel timer" aria-labelledby="timer-title">
+        <div class="timer-head">
+          <h2 id="timer-title">Cronómetro</h2>
+          <p id="timer-state" role="status">Listo</p>
+        </div>
+        <p class="clock" id="focus-clock" role="timer">00:00:00</p>
+        <p class="next" id="next-break">Primer aviso a los 15 min de enfoque.</p>
+        <div class="actions">
+          <button class="btn primary" id="focus-action" type="button">Iniciar enfoque</button>
+          <button class="btn" id="end-session" type="button" disabled>Terminar sesión</button>
+        </div>
+      </section>
+      <section class="panel preferences" aria-labelledby="preferences-title">
+        <h2 id="preferences-title">Mis pausas</h2>
+        <p id="preferences-summary">Escritorio y movimiento</p>
+        <p>Elige qué ejercicios quieres que aparezcan cuando llegue una pausa.</p>
+        <button class="btn" id="open-preferences" type="button">Elegir familias</button>
+      </section>
+    </div>
+    <div class="test-actions">
+      <button class="btn quiet" id="simulate" type="button" disabled>Simular próximo aviso</button>
+      <button class="btn quiet" id="open-guide" type="button">Guía de postura</button>
+      <span>Prototipo de prueba · las sesiones se borran al recargar.</span>
+    </div>
+    <section class="panel balance" aria-labelledby="balance-title">
+      <div class="panel-head"><h2 id="balance-title" tabindex="-1">Balance de la sesión</h2></div>
+      <strong id="score" role="status">Todavía no hay pausas</strong>
+      <p id="outcomes">Aquí verás qué pasó con cada aviso.</p>
+      <ol class="history" id="history" hidden></ol>
+    </section>
+  </main>
+  <dialog id="preferences-dialog" aria-labelledby="settings-title">
+    <form id="preferences-form" class="dialog-content">
+      <h2 id="settings-title" tabindex="-1" autofocus>Elige tus pausas</h2>
+      <p>Puedes elegir más de una familia.</p>
+      <fieldset class="choice-list">
+        <legend class="sr-only">Familias de ejercicios</legend>
+        <label class="choice"><input name="family" type="checkbox" value="desk" checked><span>Escritorio<small>Pausas que puedes hacer sentado.</small></span></label>
+        <label class="choice"><input name="family" type="checkbox" value="movement" checked><span>Movimiento<small>Pausas de pie, con poco espacio.</small></span></label>
+        <label class="choice"><input type="checkbox" disabled><span>Tai chi<small>Secuencia en preparación.</small></span></label>
+      </fieldset>
+      <div class="actions">
+        <button class="btn primary" id="save-preferences" type="submit">Guardar preferencias</button>
+        <button class="btn quiet" id="cancel-preferences" type="button">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="posture-guide" aria-labelledby="guide-title">
+    <div class="dialog-content">
+      <h2 id="guide-title" tabindex="-1" autofocus>Buenas prácticas frente a la pantalla</h2>
+      <p>Observa cómo Trazo se separa del teclado, apoya la espalda y deja descansar los hombros.</p>
+      <div class="posture-demo" id="guide-demo"></div>
+      <ul class="guide-steps">
+        <li>Apoya los pies y siéntate de forma cómoda.</li>
+        <li>Ajusta la posición de la pantalla para verla cómodamente.</li>
+        <li>Deja descansar los hombros y cambia de posición de vez en cuando.</li>
+      </ul>
+      <div class="actions">
+        <button class="btn primary" id="guide-continue" type="button">Empezar enfoque</button>
+        <button class="btn quiet" id="guide-replay" type="button">Repetir demostración</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="break-dialog" aria-labelledby="break-title">
+    <p class="posture-label" id="posture-label" hidden></p>
+    <div class="dialog-content">
+      <h2 id="break-title" tabindex="-1" autofocus></h2>
+      <p id="break-description"></p>
+      <div class="posture-demo" id="break-demo" hidden></div>
+      <p id="break-clock" class="count" role="timer" hidden></p>
+      <form id="exercise-form" hidden>
+        <fieldset class="choice-list" id="exercise-options"></fieldset>
+        <div class="actions">
+          <button class="btn primary" type="submit">Elegir ejercicio</button>
+          <button class="btn quiet" id="cancel-exercise" type="button">Volver al aviso</button>
+        </div>
+      </form>
+      <div class="actions" id="offer-actions" hidden>
+        <button class="btn primary" id="accept-break" type="button">Hacer ahora</button>
+        <button class="btn" id="change-exercise" type="button">Cambiar ejercicio</button>
+        <button class="btn quiet" id="snooze" type="button">Posponer 5 min</button>
+        <button class="btn quiet" id="skip-break" type="button">Saltar pausa</button>
+      </div>
+      <div class="actions" id="complete-actions" hidden>
+        <button class="btn primary" id="confirm-break" type="button">Marcar como hecha</button>
+        <button class="btn quiet" id="without-confirming" type="button">Volver al enfoque</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
