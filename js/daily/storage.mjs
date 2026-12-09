@@ -42,6 +42,7 @@ function normalizeSession(session, strict = false) {
     pausesDone: normalizePauseCount(session.pausesDone),
     pausesSkipped: normalizePauseCount(session.pausesSkipped),
     pausesPostponed: normalizePauseCount(session.pausesPostponed),
+    pausesUnconfirmed: normalizePauseCount(session.pausesUnconfirmed),
   };
 }
 

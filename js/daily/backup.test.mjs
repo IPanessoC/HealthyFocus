@@ -17,6 +17,7 @@ test('exports and restores settings and session history without legacy habit fie
       pausesDone: 1,
       pausesSkipped: 0,
       pausesPostponed: 0,
+      pausesUnconfirmed: 1,
       activity: 'Caminar',
     }],
   };
@@ -32,9 +33,12 @@ test('exports and restores settings and session history without legacy habit fie
     pausesDone: 1,
     pausesSkipped: 0,
     pausesPostponed: 0,
+    pausesUnconfirmed: 1,
   }]);
   assert.equal(Object.hasOwn(restored, 'activity'), false);
   assert.equal(Object.hasOwn(restored, 'weeklyGoal'), false);
+  delete state.sessionDetails[0].pausesUnconfirmed;
+  assert.equal(parseProgress(serializeProgress(state)).sessionDetails[0].pausesUnconfirmed, 0);
 });
 
 test('rejects invalid files and malformed session records', () => {

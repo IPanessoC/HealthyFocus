@@ -8,7 +8,7 @@
     <meta name="description"
         content="Cronómetro de enfoque y valoración semanal de las pausas que realizas.">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#f3f5ef">
+    <meta name="theme-color" content="#f4f0e8">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Healthy-Focus">
@@ -31,7 +31,18 @@
             document.documentElement.dataset.theme = theme;
         })();
     </script>
-    <script type="module" src="js/app.mjs?v=3"></script>
+    <link rel="stylesheet" href="./css/styles.css">
+    <script type="module">
+        if (import.meta.env.DEV && 'serviceWorker' in navigator) {
+            const workerUrl = new URL('./sw.js', document.baseURI).href;
+            if (navigator.serviceWorker.controller?.scriptURL === workerUrl) {
+                navigator.serviceWorker.getRegistration().then(async (registration) => {
+                    if (await registration?.unregister()) location.reload();
+                }).catch(() => {});
+            }
+        }
+    </script>
+    <script type="module" src="./js/app.mjs"></script>
 </head>
 
 <body>
@@ -75,13 +86,12 @@
             <section class="page-intro" aria-labelledby="page-title">
                 <div>
                     <p class="eyebrow"><span class="eyebrow-mark"></span><span id="currentDate">DAILY / TU RITMO, TU VIDA</span></p>
-                    <h1 id="page-title">Encuentra tu<br><span>ritmo.</span></h1>
+                    <h1 id="page-title">Encuentra tu <span>ritmo.</span></h1>
                     <p class="intro-text">El cronómetro registra tu tiempo de enfoque y las pausas que haces para cuidar tu ritmo.</p>
                 </div>
-                <aside class="weekly-thought" aria-live="polite">
-                    <span class="quote-mark" aria-hidden="true">“</span>
-                    <p id="weeklyQuote">Esta semana no vuelve.</p>
-                    <span class="quote-label">RECORDATORIO DE LA SEMANA</span>
+                <aside class="weekly-reminder" aria-labelledby="weeklyReminderLabel" aria-live="polite">
+                    <span class="weekly-reminder-label" id="weeklyReminderLabel">RECORDATORIO DE LA SEMANA</span>
+                    <p id="weeklyReminder">Antes de iniciar el cronómetro, elige la tarea a la que dedicarás esta sesión.</p>
                 </aside>
             </section>
 
@@ -104,7 +114,7 @@
                         <span class="timer-divider-line"></span>
                         <span class="timer-cycle">CICLO DE PAUSAS · 02 H</span>
                     </div>
-                    <p class="proxima-pausa" id="proximaPausa">Al iniciar, postura inicial. Luego, ciclo de 2 horas, sin reiniciar.</p>
+                    <p class="proxima-pausa" id="proximaPausa">Al iniciar, cambio de posición. Después, avisos cada 15 minutos de enfoque.</p>
                     <div class="controls">
                         <button type="button" class="btn btn-start" id="btnToggle">
                             <span class="control-icon" id="toggleIcon" aria-hidden="true">▶</span>
@@ -115,6 +125,11 @@
                         </button>
                         <span class="timer-hint-key"><kbd>ESPACIO</kbd> iniciar / pausar · terminar para guardar</span>
                     </div>
+                    <div class="timer-secondary">
+                        <button type="button" id="btnFamilias">Mis pausas</button>
+                        <button type="button" id="btnGuiaPostura">Guía de postura</button>
+                    </div>
+                    <p class="proxima-pausa" id="preferenciasPausas" role="status">Oficina</p>
                     <span class="timer-stamp" aria-hidden="true">HF—001</span>
                 </section>
 
@@ -133,7 +148,7 @@
                     <p class="week-progress" id="weekProgress"></p>
                     <div class="session-save-note">
                         <span class="session-save-mark" aria-hidden="true">↳</span>
-                        <p>El índice compara las pausas realizadas con una inicial más una por cada 15 minutos de enfoque. No es un diagnóstico médico.</p>
+                        <p>El balance muestra qué proporción de los avisos previstos confirmaste. Incluye un aviso inicial y uno por cada 15 minutos de enfoque.</p>
                     </div>
                     <div class="last-session">
                         <span class="stat-label">ÚLTIMA SESIÓN</span>
@@ -189,9 +204,14 @@
                     <span class="stat-note">tiempo activo acumulado</span>
                 </article>
                 <article class="stat-card">
-                    <span class="stat-label">PAUSAS REALIZADAS</span>
+                        <span class="stat-label">PAUSAS CONFIRMADAS</span>
                     <strong class="stat-value" id="completedPauses">0</strong>
                     <span class="stat-note">completadas en sesiones</span>
+                </article>
+                <article class="stat-card" id="unconfirmedCard" hidden>
+                    <span class="stat-label">PAUSAS SIN CONFIRMAR</span>
+                    <strong class="stat-value" id="unconfirmedPauses">0</strong>
+                    <span class="stat-note">iniciadas sin registrar que se hicieron</span>
                 </article>
                 <article class="stat-card">
                     <span class="stat-label">PAUSAS SALTADAS</span>
@@ -267,15 +287,23 @@
                     <h2 id="descripcion-title">El foco también necesita pausas.</h2>
                 </div>
                 <div class="description-copy">
-                    <p>Healthy-Focus mide tu tiempo de trabajo en HH:MM:SS, sin límite, y te avisa cuándo moverte,
-                        ajustar la postura y descansar la vista. El cronómetro se detiene durante cada pausa y se
-                        reanuda automáticamente al terminar.</p>
-                    <p>El ciclo comienza con una postura inicial de 30 segundos. Después: postura cada 15 minutos,
-                        micropausas de 1 y 2 minutos, una pausa activa de 5 minutos y una pausa larga de 10 minutos.
-                        El ciclo se repite sin reiniciar el cronómetro. Puedes terminar una pausa antes o posponer
-                        5 minutos las de postura y micropausa.</p>
-                    <p class="safety-note">Si aparece dolor en el pecho, mareo intenso, falta de aire que no cede al
-                        parar, visión borrosa o dolor articular fuerte, detente y busca atención médica.</p>
+                    <p>En «Mis pausas» puedes elegir oficina, trabajo remoto o espacio abierto según lo que haces durante la jornada. También puedes elegir rutinas sentadas.</p>
+                    <p>El ciclo de enfoque empieza con un cambio de posición. Después intercala avisos breves a los 15, 45, 75 y 105 minutos, micropausas a los 30 y 60, una rutina a los 90 y una pausa larga a los 120. Cada aviso se puede posponer 5 minutos o saltar.</p>
+                    <p>Estas duraciones organizan el cronómetro. Si trabajas sentado, aprovecha también las transiciones para moverte. Para el trabajo con pantallas, HSE usa como ejemplo 5–10 minutos por hora de pausa o cambio de tarea. El ABECÉ de Minsalud describe sesiones de al menos 10 minutos con activación cardiovascular, fuerza y flexibilidad.</p>
+                    <p>La OMS recomienda sustituir parte del tiempo sedentario por movimiento, incluso ligero. La evidencia sobre qué tipo de pausa ayuda más a prevenir o reducir el dolor musculoesquelético en el trabajo sigue siendo muy incierta.</p>
+                    <p class="safety-note">Si tienes una lesión o cirugía reciente, o restricciones indicadas por tu equipo de salud, consulta qué movimientos puedes hacer. Si aparece dolor nuevo o creciente, hormigueo, mareo o malestar, detén el ejercicio. Busca atención urgente ante dolor u opresión en el pecho que persiste, falta de aire intensa o desmayo.</p>
+                    <details>
+                        <summary>Fuentes de las rutinas</summary>
+                        <ul class="pausa-pasos">
+                            <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK581973/">OMS · Actividad física y sedentarismo</a></li>
+                            <li><a href="https://pubmed.ncbi.nlm.nih.gov/41060296/">Cochrane (2025) · Pausas laborales y síntomas musculoesqueléticos</a></li>
+                            <li><a href="https://www.hse.gov.uk/msd/dse/work-routine.htm">HSE · Pausas y cambios de tarea frente a pantallas</a></li>
+                            <li><a href="https://www.minsalud.gov.co/actividad-fisica-v2">Minsalud Colombia · Actividad física y ABECÉ de pausas activas</a></li>
+                            <li><a href="https://www.nhs.uk/live-well/exercise/sitting-exercises/">NHS · Ejercicios sentados</a> y <a href="https://www.nhs.uk/live-well/exercise/strength-exercises/">ejercicios de fuerza</a></li>
+                            <li><a href="https://www.osha.gov/heat-exposure/water-rest-shade/">OSHA · Agua, descanso y sombra en condiciones de calor</a></li>
+                            <li><a href="https://medlineplus.gov/spanish/ency/patientinstructions/000891.htm">MedlinePlus · Seguridad y síntomas durante el ejercicio</a></li>
+                        </ul>
+                    </details>
                 </div>
             </section>
                     </section>
@@ -313,35 +341,81 @@
         </div>
     </dialog>
 
+    <dialog class="modal modal-pausa" id="modalGuiaPostura" aria-labelledby="guiaPosturaTitulo">
+        <h2 id="guiaPosturaTitulo" tabindex="-1" autofocus>Buenas prácticas frente a la pantalla</h2>
+        <p class="modal-desc">Observa cómo Trazo se separa del teclado, apoya la espalda y deja descansar los hombros.</p>
+        <div class="posture-demo" id="guiaPosturaDemo"></div>
+        <ul class="pausa-pasos">
+            <li>Apoya los pies y siéntate de forma cómoda.</li>
+            <li>Coloca la pantalla frente a ti, cerca de la altura de los ojos. Si elevas el portátil para trabajar durante varias horas, usa teclado y ratón separados cuando puedas.</li>
+            <li>Deja descansar los hombros y cambia de posición de vez en cuando.</li>
+        </ul>
+        <div class="modal-actions">
+            <button class="btn btn-cancel" id="btnRepetirGuia" type="button">Repetir demostración</button>
+            <button class="btn btn-confirm-close" id="btnContinuarGuia" type="button">Volver</button>
+        </div>
+    </dialog>
+    <dialog class="modal modal-pausa" id="modalFamilias" aria-labelledby="familiasTitulo">
+        <form id="familiasForm">
+            <h2 id="familiasTitulo" tabindex="-1" autofocus>Mis pausas</h2>
+            <fieldset class="pausa-opciones">
+                <legend>Entorno y movilidad</legend>
+                <label for="entornoPausas">¿Cómo trabajas durante esta sesión?</label>
+                <select id="entornoPausas" name="entorno">
+                    <option value="oficina">Oficina</option>
+                    <option value="remoto">Trabajo remoto</option>
+                    <option value="exterior">Espacio abierto · trabajo sedentario</option>
+                    <option value="campo">Espacio abierto · trabajo físico o de pie</option>
+                </select>
+                <label id="preferenciaSentada"><input type="checkbox" id="pausasSentadas" name="sentado"> Prefiero las rutinas sentadas</label>
+            </fieldset>
+            <fieldset class="pausa-opciones" id="familiasOpciones">
+                <legend>Micropausas frente a pantallas</legend>
+                <label><input type="checkbox" name="familia" value="movement"> Movimiento</label>
+                <label><input type="checkbox" name="familia" value="desk"> Escritorio</label>
+            </fieldset>
+            <p class="modal-desc" id="familiasEstado" role="status"></p>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" id="btnCancelarFamilias" type="button">Cancelar</button>
+                <button class="btn btn-confirm-close" id="btnGuardarFamilias" type="submit">Guardar preferencias</button>
+            </div>
+        </form>
+    </dialog>
     <dialog class="modal modal-pausa" id="modalPausa" aria-labelledby="pausaTitulo"
         aria-describedby="pausaDescripcion">
         <div class="modal-head">
-            <span class="modal-icon" aria-hidden="true">🧍</span>
             <button type="button" class="btn btn-modal-x" id="btnCerrarPausaX"
-                aria-label="Terminar pausa antes">✕</button>
+                aria-label="Cerrar aviso de pausa">✕</button>
         </div>
-        <p class="pausa-eyebrow">Pausa activa · Ciclo de 2 horas</p>
-        <h2 id="pausaTitulo">Pausa activa</h2>
+        <p class="pausa-eyebrow" id="pausaEntornoActual"></p>
+        <h2 id="pausaTitulo" tabindex="-1" autofocus>Pausa activa</h2>
         <p class="pausa-duracion" id="pausaDuracion"></p>
-        <div class="pausa-cuenta">
-            <p class="pausa-cuenta-numero" id="pausaCuenta">00:00</p>
-            <p class="pausa-cuenta-texto">El cronómetro está en pausa. Se reanuda solo al terminar.</p>
+        <div class="pausa-cuenta" id="pausaReloj" hidden>
+            <p class="pausa-cuenta-numero" id="pausaCuenta" role="timer">00:00</p>
             <div class="pausa-progreso" aria-hidden="true"><div class="pausa-barra" id="pausaBarra"></div></div>
+            <div role="status">
+                <p class="pausa-cuenta-texto" id="pausaPasoActual"></p>
+                <p class="pausa-cuenta-instruccion" id="pausaInstruccionActual"></p>
+            </div>
         </div>
-        <figure class="pausa-figura">
-            <img id="pausaImagen" src="assets/postura-inicial.png" decoding="async"
-                alt="Persona sentada frente al computador con la espalda recta y los pies apoyados">
-            <figcaption id="pausaImagenCaption"></figcaption>
-        </figure>
         <p class="modal-desc" id="pausaDescripcion"></p>
-        <ul class="pausa-pasos" id="pausaPasos"></ul>
+        <div class="posture-demo" id="pausaPosturaDemo" hidden></div>
+        <ol class="pausa-pasos" id="pausaPasos"></ol>
         <p class="pausa-nota" id="pausaNota" hidden></p>
-        <p class="pausa-seguridad"><strong>Señal para detenerte:</strong> si aparece dolor en el pecho, mareo
-            intenso, falta de aire que no cede al parar, visión borrosa o dolor articular fuerte, detente y busca
-            atención médica.</p>
-        <div class="modal-actions">
+        <p class="pausa-seguridad" id="pausaSeguridad" hidden>Si aparece dolor nuevo o creciente, hormigueo, mareo o malestar, detén el ejercicio.</p>
+        <div id="pausaOpciones" hidden>
+            <label for="pausaEjercicio">Rutina para esta micropausa</label>
+            <select id="pausaEjercicio"></select>
+        </div>
+        <div class="modal-actions" id="pausaAccionesAviso">
+            <button type="button" class="btn btn-confirm-close" id="btnHacerPausa">Hacer ahora</button>
+            <button type="button" class="btn btn-cancel" id="btnCambiarEjercicio" aria-expanded="false" aria-controls="pausaOpciones">Cambiar rutina</button>
             <button type="button" class="btn btn-cancel" id="btnPosponerPausa">Posponer 5 min</button>
-            <button type="button" class="btn btn-confirm-close" id="btnTerminarPausa" autofocus>Terminar pausa</button>
+            <button type="button" class="btn btn-cancel" id="btnSaltarPausa">Saltar pausa</button>
+        </div>
+        <div class="modal-actions" id="pausaAccionesEnCurso" hidden>
+            <button type="button" class="btn btn-confirm-close" id="btnTerminarPausa">Marcar como hecha</button>
+            <button type="button" class="btn btn-cancel" id="btnVolverEnfoque">Volver al enfoque</button>
         </div>
         <p class="pausa-ayuda" id="pausaAyuda"></p>
     </dialog>

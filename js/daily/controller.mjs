@@ -1,4 +1,4 @@
-import { dateKey, mondayOf, parseDate, todayUtcDate } from './model.mjs?v=2';
+import { dateKey, mondayOf, parseDate, pauseSummary, todayUtcDate } from './model.mjs?v=2';
 import { createInitialState, loadState, saveState } from './storage.mjs';
 import { initProgressTransfer } from './transfer-controller.mjs';
 import { renderAll, setStatus } from './view.mjs?v=3';
@@ -16,6 +16,7 @@ const pauseCounts = {
   realizada: 0,
   saltada: 0,
   pospuesta: 0,
+  sinConfirmar: 0,
 };
 
 function currentWeekStart() {
@@ -50,18 +51,7 @@ function resetPauseCounts() {
   pauseCounts.realizada = 0;
   pauseCounts.saltada = 0;
   pauseCounts.pospuesta = 0;
-}
-
-function pauseSummary(session) {
-  const done = session.pausesDone;
-  const skipped = session.pausesSkipped;
-  const postponed = session.pausesPostponed;
-  const parts = [
-    `${done} ${done === 1 ? 'realizada' : 'realizadas'}`,
-    `${skipped} ${skipped === 1 ? 'saltada' : 'saltadas'}`,
-  ];
-  if (postponed) parts.push(`${postponed} ${postponed === 1 ? 'pospuesta' : 'pospuestas'}`);
-  return `Pausas: ${parts.join(' · ')}`;
+  pauseCounts.sinConfirmar = 0;
 }
 
 function recordSession(detail = {}) {
@@ -81,6 +71,7 @@ function recordSession(detail = {}) {
     pausesDone: pauseCounts.realizada,
     pausesSkipped: pauseCounts.saltada,
     pausesPostponed: pauseCounts.pospuesta,
+    pausesUnconfirmed: pauseCounts.sinConfirmar,
   };
   state.sessionDetails.push(session);
   const saved = persist();

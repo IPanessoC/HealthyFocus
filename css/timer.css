@@ -11,12 +11,12 @@
     min-height: 390px;
     overflow: hidden;
     padding: 27px 30px 24px;
-    border: 2px solid var(--navy-deep);
-    border-radius: 5px;
+    border: 2px solid var(--hard-edge);
+    border-radius: var(--radius-panel);
     background:
-        radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--lime), transparent 88%), transparent 12rem),
+        radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--lilac), transparent 84%), transparent 14rem),
         var(--navy);
-    box-shadow: 8px 8px 0 var(--navy-deep);
+    box-shadow: var(--shadow-hard), inset 0 1px color-mix(in srgb, var(--lilac), transparent 75%);
     color: var(--on-dark);
 }
 
@@ -31,6 +31,10 @@
     border-radius: 50%;
     content: "";
     pointer-events: none;
+}
+
+.timer-card :focus-visible {
+    outline-color: var(--lilac);
 }
 
 .timer-card::after {
@@ -182,8 +186,30 @@
     position: relative;
     z-index: 1;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
+}
+
+.timer-secondary {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 9px;
+}
+
+.timer-secondary button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--on-dark);
+    text-decoration: underline;
+    text-underline-offset: .22em;
+    cursor: pointer;
+    font-size: 12px;
 }
 
 .btn-start,
@@ -192,7 +218,7 @@
     padding: 0 17px;
     border-color: var(--lime);
     background: var(--lime);
-    color: var(--navy-deep);
+    color: var(--on-lime);
     box-shadow: 3px 3px 0 var(--lime-dark);
     font-size: 12px;
 }
@@ -219,8 +245,11 @@
     margin-left: auto;
     color: var(--on-dark-muted);
     font-size: 9px;
+    line-height: 1.6;
     text-align: right;
 }
+
+.timer-hint-key kbd { display: inline-block; }
 
 .timer-stamp {
     position: absolute;

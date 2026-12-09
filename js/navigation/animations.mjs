@@ -6,55 +6,42 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 export function createPageAnimator({ viewport, track, pages }) {
   const mobileQuery = window.matchMedia(MOBILE_QUERY);
   const reducedMotionQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+  const step = 100 / pages.length;
   let activeIndex = 0;
-
-  function setCubeDepth() {
-    track.style.setProperty('--cube-depth', `${viewport.clientWidth / 2}px`);
-  }
 
   function sync(index = activeIndex) {
     activeIndex = index;
     gsap.killTweensOf([viewport, track]);
-    if (mobileQuery.matches) {
-      gsap.set(track, {
-        xPercent: -(index * (100 / pages.length)),
-        rotationY: 0,
-        force3D: true,
-      });
-    } else {
-      setCubeDepth();
-      gsap.set(track, {
-        xPercent: 0,
-        rotationY: -index * 90,
-        force3D: true,
-      });
+    if (!mobileQuery.matches) {
+      gsap.set(track, { clearProps: 'transform' });
+      viewport.style.removeProperty('height');
+      return;
     }
-    gsap.set(viewport, { height: pages[index].scrollHeight });
+    gsap.set(track, { xPercent: -(index * step) });
+    gsap.set(viewport, { height: pages[index].offsetHeight });
   }
 
   function navigate(index) {
     activeIndex = index;
-    const duration = reducedMotionQuery.matches ? 0 : (mobileQuery.matches ? 0.52 : 0.82);
-    if (!mobileQuery.matches) setCubeDepth();
+    if (!mobileQuery.matches) return;
 
+    const duration = reducedMotionQuery.matches ? 0 : 0.28;
     gsap.to(track, {
-      xPercent: mobileQuery.matches ? -(index * (100 / pages.length)) : 0,
-      rotationY: mobileQuery.matches ? 0 : -index * 90,
+      xPercent: -(index * step),
       duration,
-      ease: mobileQuery.matches ? 'power3.inOut' : 'power2.inOut',
+      ease: 'power2.out',
       overwrite: 'auto',
     });
     gsap.to(viewport, {
-      height: pages[index].scrollHeight,
+      height: pages[index].offsetHeight,
       duration,
-      ease: 'power2.inOut',
+      ease: 'power2.out',
       overwrite: 'auto',
     });
   }
 
   function drag(deltaX) {
     if (!mobileQuery.matches || gsap.isTweening(track) || viewport.clientWidth === 0) return;
-    const step = 100 / pages.length;
     const minimum = -(pages.length - 1) * step;
     const proposed = -(activeIndex * step) + (deltaX / viewport.clientWidth) * step;
     const resisted = proposed > 0
@@ -62,7 +49,7 @@ export function createPageAnimator({ viewport, track, pages }) {
       : proposed < minimum
         ? minimum + ((proposed - minimum) * 0.25)
         : proposed;
-    gsap.set(track, { xPercent: resisted, force3D: true });
+    gsap.set(track, { xPercent: resisted });
   }
 
   const syncToActive = () => sync(activeIndex);
@@ -70,18 +57,17 @@ export function createPageAnimator({ viewport, track, pages }) {
   window.addEventListener('resize', syncToActive);
 
   const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(() => {
-    if (!gsap.isTweening(viewport)) {
+    if (mobileQuery.matches && !gsap.isTweening(viewport)) {
       gsap.to(viewport, {
-        height: pages[activeIndex].scrollHeight,
+        height: pages[activeIndex].offsetHeight,
         duration: reducedMotionQuery.matches ? 0 : 0.2,
         ease: 'power1.out',
         overwrite: 'auto',
       });
     }
   }) : null;
-  resizeObserver?.observe(viewport);
   pages.forEach((page) => resizeObserver?.observe(page));
 
-  sync(0);
+  viewport.classList.add('is-swipeable');
   return { drag, navigate, sync };
 }

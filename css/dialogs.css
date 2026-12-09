@@ -3,15 +3,15 @@
     max-height: min(90vh, 850px);
     overflow-y: auto;
     padding: 23px;
-    border: 2px solid var(--ink);
-    border-radius: 5px;
+    border: 2px solid var(--hard-edge);
+    border-radius: var(--radius-panel);
     background: var(--surface);
-    box-shadow: 7px 7px 0 var(--ink);
+    box-shadow: var(--shadow-hard);
     color: var(--ink);
 }
 
 .modal::backdrop {
-    background: rgb(12 25 27 / .69);
+    background: rgb(24 20 33 / .70);
     backdrop-filter: blur(3px);
 }
 
@@ -30,7 +30,7 @@
     width: 35px;
     height: 35px;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius-control);
     background: var(--surface);
     color: var(--ink);
     cursor: pointer;
@@ -53,6 +53,7 @@
 
 .modal-actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 10px;
     margin-top: 19px;
@@ -63,7 +64,7 @@
     min-height: 39px;
     padding: 0 13px;
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius-control);
     background: var(--surface);
     color: var(--ink);
     cursor: pointer;
@@ -72,9 +73,15 @@
 }
 
 .btn-confirm-close {
-    border-color: var(--coral-text);
+    border-color: var(--hard-edge);
     background: var(--coral);
     color: var(--on-coral);
+}
+
+.modal-pausa .btn-confirm-close {
+    background: var(--lime);
+    color: var(--on-lime);
+    box-shadow: var(--shadow-hard);
 }
 
 .fallback {
@@ -91,6 +98,46 @@
 
 .modal-pausa {
     width: min(100% - 28px, 580px);
+    max-height: calc(100dvh - 24px);
+    padding: clamp(14px, 4vw, 23px);
+}
+
+.modal-pausa .modal-actions {
+    justify-content: flex-start;
+}
+
+.modal-pausa .modal-actions button {
+    min-height: 44px;
+    font-size: 12px;
+}
+
+#btnCerrarPausaX { margin-inline-start: auto; }
+
+.pausa-opciones, #pausaOpciones {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+}
+
+.pausa-opciones label {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 8px;
+}
+
+.modal-pausa select {
+    width: 100%;
+    min-height: 44px;
+    padding: 5px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
 }
 
 .modal-pausa h2 {
@@ -107,6 +154,15 @@
     text-transform: uppercase;
 }
 
+.pausa-eyebrow {
+    display: inline-block;
+    padding: 5px 9px;
+    border: 1px solid var(--hard-edge);
+    border-radius: var(--radius-control);
+    background: var(--coral);
+    color: var(--on-coral);
+}
+
 .pausa-duracion {
     margin-top: 4px;
     color: var(--muted);
@@ -116,8 +172,9 @@
     margin: 17px 0;
     padding: 14px;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: var(--radius-control);
     background: var(--paper);
+    box-shadow: var(--shadow-inset);
     text-align: center;
 }
 
@@ -149,23 +206,6 @@
     transition: width .2s linear;
 }
 
-.pausa-figura {
-    margin: 12px auto;
-    text-align: center;
-}
-
-.pausa-figura img {
-    width: min(100%, 370px);
-    max-height: 225px;
-    object-fit: contain;
-}
-
-.pausa-figura figcaption {
-    margin-top: 5px;
-    color: var(--muted);
-    font-size: 9px;
-}
-
 .pausa-pasos {
     display: grid;
     gap: 7px;
@@ -173,6 +213,39 @@
     color: var(--ink-soft);
     font-size: 11px;
     line-height: 1.5;
+}
+
+#pausaPasos {
+    font-size: 14px;
+    padding-inline-start: 26px;
+}
+
+#pausaPasos li {
+    padding: 4px 0;
+}
+
+#pausaPasos strong {
+    display: block;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+#pausaPasoActual {
+    margin: 10px 0 4px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.pausa-cuenta-instruccion {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+#pausaPasoActual:empty {
+    display: none;
 }
 
 .pausa-nota {
@@ -189,7 +262,7 @@
     border: 1px solid color-mix(in srgb, var(--coral), transparent 50%);
     background: color-mix(in srgb, var(--coral), transparent 90%);
     color: var(--ink-soft);
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.6;
 }
 

@@ -19,11 +19,12 @@
  *     no depende de la frecuencia del temporizador ni del reloj del sistema.
  *   - El DOM solo se actualiza cuando cambia el segundo.
  */
+import { createPostureDemo } from './posture-demo.mjs';
+
 (() => {
   'use strict';
 
   const CLAVE_TEMA = 'tema';
-  const COLOR_TEMA = { light: '#F3F5EF', dark: '#172320' };
   const INTERVALO_MS = 100;
   const AVISO_MS = 2000;
   const ESPERA_CIERRE_MS = 450;
@@ -59,6 +60,9 @@
   const fallback = $('fallback');
   const reloadNotice = $('reloadNotice');
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+  const guia = $('modalGuiaPostura');
+  const continuarGuia = $('btnContinuarGuia');
+  const demostracion = createPostureDemo($('guiaPosturaDemo'));
 
   let status = 'ready';
   let elapsed = 0;
@@ -145,6 +149,12 @@
     window.dispatchEvent(new CustomEvent('cronometro:inicio'));
   }
 
+  function abrirGuia() {
+    guia.showModal();
+    guia.scrollTop = 0;
+    demostracion.play({ delay: 400 });
+  }
+
   function toggle() {
     switch (status) {
       case 'running':
@@ -217,7 +227,9 @@
   function aplicarTema(tema, persistir) {
     root.dataset.theme = tema;
     btnTheme.setAttribute('aria-pressed', String(tema === 'dark'));
-    if (metaThemeColor) metaThemeColor.setAttribute('content', COLOR_TEMA[tema]);
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
+    }
 
     if (!persistir) return;
     try {
@@ -254,6 +266,10 @@
   });
 
   btnToggle.addEventListener('click', toggle);
+  $('btnGuiaPostura').addEventListener('click', abrirGuia);
+  $('btnRepetirGuia').addEventListener('click', () => demostracion.play({ delay: 240 }));
+  continuarGuia.addEventListener('click', () => guia.close());
+  guia.addEventListener('close', demostracion.reset);
   btnStop.addEventListener('click', stop);
   btnLogo.addEventListener('click', reiniciar);
   btnTheme.addEventListener('click', () => {

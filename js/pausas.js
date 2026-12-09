@@ -15,17 +15,18 @@
  *     - pausa:terminada            Indica si se realizó, saltó o pospuso la pausa.
  *
  * Calendario del ciclo (minutos de trabajo, sin reiniciar el cronómetro):
- *   0           Postura inicial (30 s). Es el primer disparo del mismo ciclo.
- *   15, 45, 75, 105
- *               Recordatorio de postura (30 s).
- *   30          Micropausa de 1 minuto.
- *   60          Micropausa de 2 minutos.
- *   90          Pausa activa de 5 minutos.
- *   120         Pausa larga de 10 minutos (opcionalmente hasta 15).
- *               Después el ciclo se repite en 135, 150, etc.
+ *   0, 15, 45, 75, 105  Cambio de posición de 30 segundos.
+ *   30                  Micropausa de 1 minuto.
+ *   60                  Micropausa de 2 minutos.
+ *   90                  Pausa guiada según el entorno.
+ *   120                 Pausa larga de 10 minutos.
  *
- * Las pausas de postura y las micropausas pueden posponerse 5 minutos de trabajo.
+ * Cada aviso puede posponerse 5 minutos de trabajo.
  */
+import { familyNames } from './exercise-families.mjs';
+import { crearPausa, entornos } from './pause-plans.mjs';
+import { createPostureDemo } from './posture-demo.mjs';
+
 (() => {
   'use strict';
 
@@ -36,98 +37,9 @@
 
   const MARCAS = { micro1: 1800, micro2: 3600, activa: 5400, larga: 0 };
 
-  const AYUDA_CON_POSPONER = 'Posponer solo retrasa esta pausa 5 minutos de trabajo. '
-    + 'Terminar pausa la corta y reanuda el cronómetro.';
-  const AYUDA_SIN_POSPONER = 'Terminar pausa la corta y reanuda el cronómetro.';
-  const TEXTO_INICIAL = 'Al iniciar, postura inicial. Luego, ciclo de 2 horas, sin reiniciar.';
-
-  const PAUSAS = Object.freeze({
-    postura: {
-      titulo: 'Recordatorio de postura',
-      imagen: new URL('../assets/postura-inicial.png', import.meta.url).href,
-      alt: 'Persona sentada frente al computador con la espalda recta y los pies apoyados',
-      pieImagen: 'Pies apoyados, espalda recta, pantalla a la altura de los ojos',
-      duracionSeg: 30,
-      duracionTexto: '30 segundos',
-      descripcion: 'Pies apoyados, espalda recta, pantalla a la altura de los ojos, hombros bajos y muñecas rectas sin apoyar todo el peso en ellas. Revisa tu postura cada vez que aparezca este recordatorio.',
-      pasos: [
-        'Pies apoyados en el suelo',
-        'Espalda recta, hombros bajos',
-        'Pantalla a la altura de los ojos',
-        'Muñecas rectas, sin cargar todo el peso en ellas',
-      ],
-      nota: '',
-      permitePosponer: true,
-    },
-    micro1: {
-      titulo: 'Micropausa de 1 minuto',
-      imagen: new URL('../assets/micro-pausa-1min.png', import.meta.url).href,
-      alt: 'Tres dibujos: de pie, círculos de tobillo y paso corto caminando',
-      pieImagen: '1. De pie · 2. Círculos de tobillo · 3. Paso corto',
-      duracionSeg: 60,
-      duracionTexto: '1 minuto',
-      descripcion: 'Ponte de pie, mira a lo lejos unos segundos, parpadea, mueve los tobillos 10 veces por lado y da unos pasos dentro de la habitación. Sin prisa, respirando por la nariz.',
-      pasos: [
-        'Ponte de pie',
-        'Mira a lo lejos y parpadea',
-        'Mueve los tobillos 10 veces por lado',
-        'Da unos pasos dentro de la habitación',
-      ],
-      nota: '',
-      permitePosponer: true,
-    },
-    micro2: {
-      titulo: 'Micropausa de 2 minutos',
-      imagen: new URL('../assets/micro-pausa-2min.png', import.meta.url).href,
-      alt: 'Tres dibujos: círculos de hombros, inclinación de cabeza y apertura y cierre de manos',
-      pieImagen: 'Círculos de hombros · Inclinación lateral de cabeza · Abrir y cerrar las manos',
-      duracionSeg: 120,
-      duracionTexto: '2 minutos',
-      descripcion: 'De pie, haz círculos lentos de hombros sin peso, inclina la cabeza suavemente de lado a lado, abre y cierra las manos sin apretar y sacude los brazos sueltos.',
-      pasos: [
-        'Círculos lentos de hombros, sin peso',
-        'Inclina la cabeza suavemente de lado a lado',
-        'Abre y cierra las manos sin apretar',
-        'Sacude los brazos sueltos',
-      ],
-      nota: '',
-      permitePosponer: true,
-    },
-    activa: {
-      titulo: 'Pausa activa de 5 minutos',
-      imagen: new URL('../assets/pausa-activa-5min.png', import.meta.url).href,
-      alt: 'Tres dibujos con apoyo en silla: talones, bisagra de cadera y estiramiento de pantorrilla',
-      pieImagen: 'Elevación de talones · Bisagra de cadera · Estiramiento de pantorrilla, con apoyo en silla',
-      duracionSeg: 300,
-      duracionTexto: '5 minutos',
-      descripcion: 'Camina, sube y baja los talones 10 veces con apoyo, haz una bisagra de cadera muy suave sin peso y estira las pantorrillas 30 segundos por lado.',
-      pasos: [
-        'Camina un momento',
-        'Sube y baja los talones 10 veces con apoyo en la silla',
-        'Bisagra de cadera muy suave, sin peso',
-        'Estira las pantorrillas 30 segundos por lado',
-      ],
-      nota: '',
-      permitePosponer: false,
-    },
-    larga: {
-      titulo: 'Pausa larga de 10 a 15 minutos',
-      imagen: new URL('../assets/pausa-larga.png', import.meta.url).href,
-      alt: 'Tres dibujos: caminar lejos del escritorio, tomar agua y piernas elevadas',
-      pieImagen: 'Aléjate, toma agua, camina y eleva las piernas',
-      duracionSeg: 600,
-      duracionTexto: '10 minutos',
-      descripcion: 'Aléjate de la pantalla, toma agua, camina y, si puedes, siéntate un momento con las piernas elevadas. Al terminar, el ciclo vuelve a empezar sin reiniciar el cronómetro.',
-      pasos: [
-        'Aléjate de la pantalla',
-        'Toma agua y camina',
-        'Siéntate un momento con las piernas elevadas, si puedes',
-        'Al terminar, empieza un ciclo nuevo sin reiniciar el cronómetro',
-      ],
-      nota: 'La cuenta cierra a los 10 minutos. Si quieres, puedes quedarte hasta 15 minutos y volver cuando estés listo.',
-      permitePosponer: false,
-    },
-  });
+  const CLAVE_FAMILIAS = 'healthyfocus-familias-v1';
+  const CLAVE_ENTORNO = 'healthyfocus-entorno-pausas-v1';
+  const TEXTO_INICIAL = 'Al iniciar, cambio de posición. Después, avisos cada 15 minutos de enfoque.';
 
   const $ = (id) => document.getElementById(id);
 
@@ -136,29 +48,66 @@
   const duracionEl = $('pausaDuracion');
   const cuentaEl = $('pausaCuenta');
   const barraEl = $('pausaBarra');
-  const imagenEl = $('pausaImagen');
-  const pieImagenEl = $('pausaImagenCaption');
   const descripcionEl = $('pausaDescripcion');
   const pasosEl = $('pausaPasos');
+  const pasoActualEl = $('pausaPasoActual');
+  const instruccionActualEl = $('pausaInstruccionActual');
+  const entornoActualEl = $('pausaEntornoActual');
   const notaEl = $('pausaNota');
   const ayudaEl = $('pausaAyuda');
   const proximaEl = $('proximaPausa');
   const btnPosponer = $('btnPosponerPausa');
   const btnTerminar = $('btnTerminarPausa');
   const btnCerrarX = $('btnCerrarPausaX');
+  const btnCambiar = $('btnCambiarEjercicio');
+  const elegirEjercicio = $('pausaEjercicio');
+  const opcionesEl = $('pausaOpciones');
+  const posturaDemoEl = $('pausaPosturaDemo');
+  const posturaDemo = createPostureDemo(posturaDemoEl);
+  const modalFamilias = $('modalFamilias');
+  const familiasForm = $('familiasForm');
+  const camposFamilia = [...familiasForm.querySelectorAll('[name="familia"]')];
+  const btnGuardarFamilias = $('btnGuardarFamilias');
+
+  const campoEntorno = $('entornoPausas');
+  const campoSentado = $('pausasSentadas');
+  const estadoPreferencias = $('preferenciasPausas');
+
+  const familiasIniciales = ['movement', 'desk'];
+  let familias = familiasIniciales;
+  let entorno = 'oficina';
+  let sentado = false;
+  try {
+    const guardadas = JSON.parse(localStorage.getItem(CLAVE_FAMILIAS));
+    const validas = Array.isArray(guardadas) ? guardadas.filter((key) => Object.hasOwn(familyNames, key)) : [];
+    if (validas.length) familias = familiasIniciales.filter((key) => validas.includes(key));
+    const preferencias = JSON.parse(localStorage.getItem(CLAVE_ENTORNO));
+    if (preferencias && Object.hasOwn(entornos, preferencias.entorno)) {
+      entorno = preferencias.entorno;
+      sentado = preferencias.sentado === true;
+    }
+  } catch { /* Se pueden utilizar las familias predeterminadas. */ }
+
+  function nombreEntorno() {
+    return entornos[entorno] + (sentado && entorno !== 'campo' ? ' · rutinas sentadas' : '');
+  }
 
   /* ------------------------------------------------------------------
      Estado
      ------------------------------------------------------------------ */
   let siguienteRegularSeg = 0; // Próxima marca del ciclo regular.
-  let pospuesta = null; // Pausa pospuesta pendiente de mostrarse.
-  let pospuestaSeg = null; // Segundo de trabajo en que debe volver a mostrarse.
+  const pospuestas = [];
   let enPausa = false;
   let pausaActual = null;
   let haIniciado = false;
   let ultimoSeg = 0; // Último segundo de trabajo notificado por el cronómetro.
   let finCuentaMs = 0; // Valor de performance.now() en que termina la pausa.
   let cuentaId = null;
+  let enCurso = false;
+  let pausaVencida = false;
+  let focoAnterior = null;
+  let proximoEjercicio = 0;
+  let pasoActivo = -1;
 
   /* ------------------------------------------------------------------
      Utilidades
@@ -179,23 +128,21 @@
 
   /** Devuelve la pausa que corresponde a una marca de tiempo del ciclo. */
   function pausaPara(marcaSeg) {
-    if (marcaSeg === 0) return PAUSAS.postura;
+    if (marcaSeg === 0) return 'postura';
 
     switch (marcaSeg % SEG_CICLO) {
-      case MARCAS.larga: return PAUSAS.larga;
-      case MARCAS.micro1: return PAUSAS.micro1;
-      case MARCAS.micro2: return PAUSAS.micro2;
-      case MARCAS.activa: return PAUSAS.activa;
-      default: return PAUSAS.postura;
+      case MARCAS.larga: return 'larga';
+      case MARCAS.micro1: return 'micro1';
+      case MARCAS.micro2: return 'micro2';
+      case MARCAS.activa: return 'activa';
+      default: return 'postura';
     }
   }
 
-  const pospuestaEsLaSiguiente = () => pospuesta !== null && pospuestaSeg <= siguienteRegularSeg;
+  const pospuestaEsLaSiguiente = () => (pospuestas[0]?.segundo ?? Infinity) <= siguienteRegularSeg;
 
   function siguienteDisparoSeg() {
-    return pospuesta !== null
-      ? Math.min(pospuestaSeg, siguienteRegularSeg)
-      : siguienteRegularSeg;
+    return Math.min(pospuestas[0]?.segundo ?? Infinity, siguienteRegularSeg);
   }
 
   /* ------------------------------------------------------------------
@@ -208,103 +155,188 @@
     }
 
     if (enPausa && pausaActual) {
-      escribir(proximaEl, `En pausa: ${pausaActual.titulo}. Quedan ${formatoCuenta(segundosRestantes())} para reanudar.`);
+      escribir(proximaEl, pausaVencida ? 'Pausa terminada. Confirma o vuelve al enfoque.' : enCurso
+        ? `En pausa: ${pausaActual.plan.titulo}. Quedan ${formatoCuenta(segundosRestantes())} de la rutina.`
+        : `Aviso de pausa: ${pausaActual.plan.titulo}.`);
       return;
     }
 
     const disparo = siguienteDisparoSeg();
     const falta = Math.max(0, disparo - ultimoSeg);
-    const nombre = pospuestaEsLaSiguiente() ? pospuesta.titulo : pausaPara(disparo).titulo;
-    escribir(proximaEl, `Próxima pausa: ${nombre} en ${formatoCuenta(falta)}. Ciclo de 2 horas, sin reiniciar.`);
+    const tipo = pospuestaEsLaSiguiente() ? pospuestas[0].tipo : pausaPara(disparo);
+    const { titulo } = crearPausa(tipo, entorno, sentado);
+    escribir(proximaEl, `Próxima pausa: ${titulo} en ${formatoCuenta(falta)}.`);
   }
 
-  function pintarPausa(pausa) {
-    tituloEl.textContent = pausa.titulo;
-    duracionEl.textContent = `Duración: ${pausa.duracionTexto}`;
-    imagenEl.src = pausa.imagen;
-    imagenEl.alt = pausa.alt;
-    pieImagenEl.textContent = pausa.pieImagen;
-    descripcionEl.textContent = pausa.descripcion;
-
-    pasosEl.replaceChildren(...pausa.pasos.map((paso) => {
+  function pintarPausa() {
+    const { tipo, plan } = pausaActual;
+    const postura = tipo === 'postura';
+    const conPantalla = entorno === 'oficina' || entorno === 'remoto';
+    tituloEl.textContent = plan.titulo;
+    entornoActualEl.textContent = nombreEntorno();
+    duracionEl.textContent = `Duración: ${formatoCuenta(plan.duracionSeg)}`;
+    posturaDemoEl.hidden = !postura || !conPantalla;
+    $('pausaReloj').hidden = !enCurso;
+    $('pausaSeguridad').hidden = postura;
+    descripcionEl.textContent = postura ? plan.bloques[0].instruccion : entorno === 'campo'
+      ? 'Descansa en un lugar seguro. Haz la movilidad suave solo si te resulta cómoda.'
+      : 'Muévete con suavidad. Si terminas las repeticiones antes, descansa hasta el siguiente paso.';
+    pasoActivo = -1;
+    pasoActualEl.textContent = '';
+    instruccionActualEl.textContent = '';
+    pasosEl.hidden = postura || enCurso;
+    let inicio = 0;
+    pasosEl.replaceChildren(...(pasosEl.hidden ? [] : plan.bloques.map(({ segundos, titulo, instruccion }) => {
       const li = document.createElement('li');
-      li.textContent = paso;
+      const encabezado = document.createElement('strong');
+      encabezado.textContent = `${formatoCuenta(inicio)}–${formatoCuenta(inicio + segundos)} · ${titulo}`;
+      inicio += segundos;
+      li.append(encabezado, document.createTextNode(instruccion));
       return li;
-    }));
+    })));
 
-    notaEl.textContent = pausa.nota;
-    notaEl.hidden = !pausa.nota;
-    btnPosponer.hidden = !pausa.permitePosponer;
-    ayudaEl.textContent = pausa.permitePosponer ? AYUDA_CON_POSPONER : AYUDA_SIN_POSPONER;
+    notaEl.textContent = plan.nota;
+    notaEl.hidden = !plan.nota;
+    btnPosponer.hidden = enCurso;
+    btnCambiar.hidden = !pausaActual.variantes || enCurso;
+    ayudaEl.textContent = 'Si necesitas parar, puedes volver al enfoque en cualquier momento.';
+    ayudaEl.hidden = !enCurso;
+    $('pausaAccionesAviso').hidden = enCurso;
+    $('pausaAccionesEnCurso').hidden = !enCurso;
+  }
+
+  function marcarPaso(transcurrido) {
+    if (pausaActual.tipo === 'postura') return;
+    let hasta = 0;
+    const indice = pausaActual.plan.bloques.findIndex(({ segundos }) => {
+      hasta += segundos;
+      return transcurrido < hasta;
+    });
+    if (indice === pasoActivo) return;
+    pasoActivo = indice;
+    if (indice < 0) return;
+    const { titulo, instruccion } = pausaActual.plan.bloques[indice];
+    pasoActualEl.textContent = titulo;
+    instruccionActualEl.textContent = instruccion;
   }
 
   function pintarCuenta() {
     if (!pausaActual) return;
 
     const queda = segundosRestantes();
-    const total = pausaActual.duracionSeg;
+    const total = pausaActual.plan.duracionSeg;
+    marcarPaso(total - queda);
     cuentaEl.textContent = formatoCuenta(queda);
     barraEl.style.width = `${Math.min(100, ((total - queda) / total) * 100)}%`;
+    if (queda === 0) {
+      clearInterval(cuentaId);
+      cuentaId = null;
+      pausaVencida = true;
+      tituloEl.textContent = '¿Hiciste la pausa?';
+      descripcionEl.textContent = 'Confírmala para incluirla en tu balance.';
+      $('pausaReloj').hidden = true;
+      posturaDemoEl.hidden = true;
+      $('pausaSeguridad').hidden = true;
+      pasosEl.hidden = true;
+      notaEl.hidden = true;
+      ayudaEl.hidden = true;
+      modal.scrollTop = 0;
+      tituloEl.focus({ preventScroll: true });
+    }
     actualizarProxima();
-
-    if (queda === 0) terminarPausa({ realizada: true });
   }
 
   /* ------------------------------------------------------------------
      Ciclo de vida de una pausa
      ------------------------------------------------------------------ */
-  function abrirPausa(pausa) {
+  function abrirPausa(tipo) {
     if (enPausa) return;
 
     enPausa = true;
-    pausaActual = pausa;
-    pintarPausa(pausa);
-    finCuentaMs = performance.now() + pausa.duracionSeg * 1000;
-
-    if (!modal.open) modal.showModal();
-    pintarCuenta();
-    cuentaId = setInterval(pintarCuenta, MS_REFRESCO);
-
+    enCurso = false;
+    pausaVencida = false;
+    focoAnterior = document.activeElement;
+    const base = crearPausa(tipo, entorno, sentado);
+    const { variantes } = base;
+    pausaActual = { tipo, plan: base, variantes };
+    posturaDemo.reset();
+    opcionesEl.hidden = true;
+    btnCambiar.setAttribute('aria-expanded', 'false');
+    if (variantes) {
+      const sugerida = familias[proximoEjercicio++ % familias.length];
+      pausaActual.plan = variantes[sugerida];
+      elegirEjercicio.replaceChildren(...Object.keys(variantes).map((key) => new Option(familyNames[key], key)));
+      elegirEjercicio.value = sugerida;
+    }
+    pintarPausa();
     window.dispatchEvent(new CustomEvent('pausa:solicitar-pausa'));
+    modal.showModal();
+    modal.scrollTop = 0;
+    actualizarProxima();
   }
 
-  function terminarPausa({ posponer = false, realizada = false } = {}) {
+  function empezarPausa() {
+    if (!enPausa || enCurso) return;
+    enCurso = true;
+    finCuentaMs = performance.now() + pausaActual.plan.duracionSeg * 1000;
+    opcionesEl.hidden = true;
+    btnCambiar.setAttribute('aria-expanded', 'false');
+    pintarPausa();
+    modal.scrollTop = 0;
+    tituloEl.focus({ preventScroll: true });
+    if (!posturaDemoEl.hidden) posturaDemo.play();
+    pintarCuenta();
+    cuentaId = setInterval(pintarCuenta, MS_REFRESCO);
+  }
+
+  function terminarPausa(resultado) {
     if (!enPausa) return;
 
     const terminada = pausaActual;
     clearInterval(cuentaId);
     cuentaId = null;
     enPausa = false;
+    enCurso = false;
+    pausaVencida = false;
     pausaActual = null;
+    posturaDemo.reset();
 
     if (modal.open) modal.close();
 
-    if (posponer && terminada) {
-      pospuesta = terminada;
-      pospuestaSeg = ultimoSeg + SEG_POSPONER;
+    if (resultado === 'pospuesta') {
+      pospuestas.push({ tipo: terminada.tipo, segundo: ultimoSeg + SEG_POSPONER });
+      pospuestas.sort((a, b) => a.segundo - b.segundo);
     }
 
     window.dispatchEvent(new CustomEvent('pausa:terminada', {
       detail: {
-        resultado: posponer ? 'pospuesta' : realizada ? 'realizada' : 'saltada',
-        titulo: terminada.titulo,
-        duracionSeg: terminada.duracionSeg,
+        resultado,
+        titulo: terminada.plan.titulo,
+        duracionSeg: terminada.plan.duracionSeg,
       },
     }));
     actualizarProxima();
     window.dispatchEvent(new CustomEvent('pausa:solicitar-reanudar'));
+    if (focoAnterior instanceof HTMLElement && !focoAnterior.closest('[inert]')) {
+      focoAnterior.focus({ preventScroll: true });
+    }
+    focoAnterior = null;
   }
 
   function reiniciar() {
     clearInterval(cuentaId);
     cuentaId = null;
     enPausa = false;
+    enCurso = false;
+    pausaVencida = false;
+    focoAnterior = null;
     pausaActual = null;
     haIniciado = false;
-    pospuesta = null;
-    pospuestaSeg = null;
+    pospuestas.length = 0;
     siguienteRegularSeg = 0;
     ultimoSeg = 0;
+    proximoEjercicio = 0;
+    posturaDemo.reset();
 
     if (modal.open) modal.close();
     actualizarProxima();
@@ -315,24 +347,20 @@
    * trabajo alcanza la siguiente marca, tanto al iniciar (0) como durante el ciclo.
    */
   function revisarDisparo(segActual) {
-    if (enPausa || segActual < siguienteDisparoSeg()) {
+    if (enPausa || segActual < siguienteDisparoSeg() || document.querySelector('dialog[open]')) {
       actualizarProxima();
       return;
     }
 
     if (pospuestaEsLaSiguiente()) {
-      const pausa = pospuesta;
-      pospuesta = null;
-      pospuestaSeg = null;
-      abrirPausa(pausa);
+      abrirPausa(pospuestas.shift().tipo);
       return;
     }
 
-    const pausa = pausaPara(siguienteDisparoSeg());
-    // Si se acumularon marcas vencidas (suspensión del equipo, por ejemplo),
-    // se descartan para evitar pausas consecutivas.
-    siguienteRegularSeg = (Math.floor(segActual / SEG_INTERVALO) + 1) * SEG_INTERVALO;
-    abrirPausa(pausa);
+    // Descarta marcas vencidas acumuladas para evitar avisos consecutivos.
+    const marca = Math.floor(segActual / SEG_INTERVALO) * SEG_INTERVALO;
+    siguienteRegularSeg = marca + SEG_INTERVALO;
+    abrirPausa(pausaPara(marca));
   }
 
   /* ------------------------------------------------------------------
@@ -353,20 +381,67 @@
 
   window.addEventListener('cronometro:reset', reiniciar);
 
-  btnTerminar.addEventListener('click', () => terminarPausa({ realizada: true }));
-  btnCerrarX.addEventListener('click', () => terminarPausa());
-  btnPosponer.addEventListener('click', () => terminarPausa({ posponer: true }));
+  const descartar = () => terminarPausa(enCurso ? 'sinConfirmar' : 'saltada');
+  $('btnHacerPausa').addEventListener('click', empezarPausa);
+  btnTerminar.addEventListener('click', () => { if (enCurso) terminarPausa('realizada'); });
+  btnCerrarX.addEventListener('click', descartar);
+  $('btnSaltarPausa').addEventListener('click', descartar);
+  $('btnVolverEnfoque').addEventListener('click', descartar);
+  btnPosponer.addEventListener('click', () => terminarPausa('pospuesta'));
+  btnCambiar.addEventListener('click', () => {
+    opcionesEl.hidden = !opcionesEl.hidden;
+    btnCambiar.setAttribute('aria-expanded', String(!opcionesEl.hidden));
+    if (!opcionesEl.hidden) elegirEjercicio.focus();
+  });
+  elegirEjercicio.addEventListener('change', () => {
+    pausaActual.plan = pausaActual.variantes[elegirEjercicio.value];
+    pintarPausa();
+  });
+  function pintarPreferencias() {
+    const conPantalla = campoEntorno.value === 'oficina' || campoEntorno.value === 'remoto';
+    $('familiasOpciones').hidden = !conPantalla;
+    $('preferenciaSentada').hidden = campoEntorno.value === 'campo';
+    btnGuardarFamilias.disabled = conPantalla && !camposFamilia.some(({ checked }) => checked);
+    $('familiasEstado').textContent = btnGuardarFamilias.disabled ? 'Elige al menos un tipo de micropausa.' : '';
+  }
+
+  $('btnFamilias').addEventListener('click', () => {
+    campoEntorno.value = entorno;
+    campoSentado.checked = sentado;
+    for (const campo of camposFamilia) campo.checked = familias.includes(campo.value);
+    pintarPreferencias();
+    modalFamilias.showModal();
+  });
+  familiasForm.addEventListener('change', pintarPreferencias);
+  familiasForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const elegidas = camposFamilia.filter(({ checked }) => checked).map(({ value }) => value);
+    if (btnGuardarFamilias.disabled || !Object.hasOwn(entornos, campoEntorno.value)) return;
+    if (elegidas.length) familias = familiasIniciales.filter((key) => elegidas.includes(key));
+    entorno = campoEntorno.value;
+    sentado = campoSentado.checked;
+    proximoEjercicio = 0;
+    try {
+      localStorage.setItem(CLAVE_FAMILIAS, JSON.stringify(familias));
+      localStorage.setItem(CLAVE_ENTORNO, JSON.stringify({ entorno, sentado }));
+    } catch { /* Preferencias disponibles durante esta visita. */ }
+    estadoPreferencias.textContent = nombreEntorno();
+    actualizarProxima();
+    modalFamilias.close();
+  });
+  $('btnCancelarFamilias').addEventListener('click', () => modalFamilias.close());
 
   // Escape equivale a terminar la pausa; se evita el cierre nativo para reanudar el cronómetro.
   modal.addEventListener('cancel', (e) => {
     e.preventDefault();
-    terminarPausa();
+    descartar();
   });
 
   // Respaldo: si el navegador cierra el diálogo por otra vía, se reanuda el cronómetro.
   modal.addEventListener('close', () => {
-    if (enPausa) terminarPausa();
+    if (!modal.open && enPausa) descartar();
   });
 
+  estadoPreferencias.textContent = nombreEntorno();
   actualizarProxima();
 })();

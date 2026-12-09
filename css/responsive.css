@@ -77,6 +77,14 @@
     }
 }
 
+@media (width <= 900px) {
+    .timer-hint-key {
+        flex-basis: 100%;
+        margin-left: 0;
+        text-align: left;
+    }
+}
+
 @media (width <= 760px) {
     .app-shell {
         padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px));
@@ -93,21 +101,21 @@
     }
 
     .main {
-        padding: 41px 0 52px;
+        padding: 25px 0 52px;
     }
 
     .page-intro {
         align-items: flex-start;
         flex-direction: column;
-        gap: 24px;
-        margin-bottom: 26px;
+        gap: 19px;
+        margin-bottom: 20px;
     }
 
     h1 {
-        font-size: clamp(47px, 12vw, 67px);
+        font-size: clamp(40px, 9vw, 62px);
     }
 
-    .weekly-thought {
+    .weekly-reminder {
         width: min(100%, 300px);
     }
 
@@ -117,12 +125,12 @@
     }
 
     .timer-card {
-        min-height: 365px;
+        min-height: 0;
         padding: 22px 21px;
     }
 
     .timer-display {
-        padding: 46px 0 22px;
+        padding: 30px 0 18px;
     }
 
     .time {
@@ -254,18 +262,6 @@
 
     .timer-card {
         padding-inline: 16px;
-    }
-
-    .controls {
-        flex-wrap: wrap;
-    }
-
-    .timer-hint-key {
-        flex: 1 0 100%;
-        margin-left: 0;
-        max-width: none;
-        font-size: 8px;
-        text-align: left;
     }
 }
 

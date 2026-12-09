@@ -27,7 +27,7 @@ test('normalizes today using the local calendar date before UTC week calculation
 
 test('scores completed pauses against time-derived opportunities, not user goals', () => {
   const summary = summarizeSessions([
-    { durationSec: 900, pausesDone: 1, pausesSkipped: 1, pausesPostponed: 1 },
+    { durationSec: 900, pausesDone: 1, pausesSkipped: 1, pausesPostponed: 1, pausesUnconfirmed: 2 },
     { durationSec: 1800, pausesDone: 2, pausesSkipped: 0, pausesPostponed: 0 },
   ]);
 
@@ -38,6 +38,7 @@ test('scores completed pauses against time-derived opportunities, not user goals
     completed: 3,
     skipped: 1,
     postponed: 1,
+    unconfirmed: 2,
     score: 60,
   });
 });

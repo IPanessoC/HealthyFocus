@@ -31,6 +31,20 @@ export function expectedPauses(durationSec) {
   return Math.floor(seconds / PAUSE_INTERVAL_SEC) + 1;
 }
 
+export function pauseSummary(session) {
+  const done = session.pausesDone ?? 0;
+  const skipped = session.pausesSkipped ?? 0;
+  const postponed = session.pausesPostponed ?? 0;
+  const unconfirmed = session.pausesUnconfirmed ?? 0;
+  const parts = [
+    `${done} ${done === 1 ? 'confirmada' : 'confirmadas'}`,
+    `${skipped} ${skipped === 1 ? 'saltada' : 'saltadas'}`,
+  ];
+  if (unconfirmed) parts.push(`${unconfirmed} sin confirmar`);
+  if (postponed) parts.push(`${postponed} ${postponed === 1 ? 'aplazamiento' : 'aplazamientos'}`);
+  return `Pausas: ${parts.join(' · ')}`;
+}
+
 export function summarizeSessions(sessions) {
   const summary = sessions.reduce((totals, session) => ({
     sessionCount: totals.sessionCount + 1,
@@ -39,6 +53,7 @@ export function summarizeSessions(sessions) {
     completed: totals.completed + Math.max(0, Number(session.pausesDone) || 0),
     skipped: totals.skipped + Math.max(0, Number(session.pausesSkipped) || 0),
     postponed: totals.postponed + Math.max(0, Number(session.pausesPostponed) || 0),
+    unconfirmed: totals.unconfirmed + Math.max(0, Number(session.pausesUnconfirmed) || 0),
   }), {
     sessionCount: 0,
     durationSec: 0,
@@ -46,6 +61,7 @@ export function summarizeSessions(sessions) {
     completed: 0,
     skipped: 0,
     postponed: 0,
+    unconfirmed: 0,
   });
 
   summary.score = summary.expected

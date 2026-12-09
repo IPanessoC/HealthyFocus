@@ -6,6 +6,7 @@ import {
   groupSessionsByWeek,
   mondayOf,
   parseDate,
+  pauseSummary,
   scoreLevel,
   summarizeSessions,
   todayUtcDate,
@@ -17,7 +18,7 @@ const $ = (id) => document.getElementById(id);
 
 const els = {
   currentDate: $('currentDate'),
-  weeklyQuote: $('weeklyQuote'),
+  weeklyReminder: $('weeklyReminder'),
   balanceTitle: $('balance-title'),
   weekProgress: $('weekProgress'),
   healthScore: $('healthScore'),
@@ -27,6 +28,8 @@ const els = {
   focusTime: $('focusTime'),
   completedPauses: $('completedPauses'),
   skippedPauses: $('skippedPauses'),
+  unconfirmedCard: $('unconfirmedCard'),
+  unconfirmedPauses: $('unconfirmedPauses'),
   currentBalance: $('currentBalance'),
   overallBalance: $('overallBalance'),
   lastSessionTime: $('lastSessionTime'),
@@ -44,41 +47,29 @@ const els = {
   projectedPauses: $('projectedPauses'),
 };
 
-const QUOTES = [
-  'Esta semana no vuelve.',
-  'Hazle sitio a lo que te hace bien.',
-  'El progreso también sabe ir despacio.',
-  'Cada pausa también cuenta.',
-  'Tu atención es una forma de cuidado.',
-  'Lo que repites, te construye.',
-  'Vuelve a empezar. Todas las veces que haga falta.',
+const WEEKLY_REMINDERS = [
+  'Antes de iniciar el cronómetro, elige la tarea a la que dedicarás esta sesión.',
+  'Revisa «Mis pausas» y elige las rutinas que se adapten a tu espacio de trabajo.',
+  'Entre dos tareas con pantalla, aparta la vista y mira un objeto lejano.',
+  'Durante la próxima pausa, suelta el teclado y cambia de posición con comodidad.',
+  'Si un aviso llega en mal momento, usa «Posponer 5 min» y retoma la tarea.',
+  'Al terminar una pausa, márcala como hecha para registrarla en tu balance.',
+  'Al terminar la semana, revisa tu balance y elige en qué momento harás una pausa la próxima vez.',
 ];
 
 export function setStatus(message) {
   els.liveStatus.textContent = message;
 }
 
-function renderQuote(currentWeek) {
+function renderWeeklyReminder(currentWeek) {
   const weekNumber = Math.floor(currentWeek.getTime() / WEEK_MS);
-  els.weeklyQuote.textContent = QUOTES[((weekNumber % QUOTES.length) + QUOTES.length) % QUOTES.length];
+  els.weeklyReminder.textContent = WEEKLY_REMINDERS[((weekNumber % WEEKLY_REMINDERS.length) + WEEKLY_REMINDERS.length) % WEEKLY_REMINDERS.length];
   els.currentDate.textContent = new Intl.DateTimeFormat('es', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   }).format(new Date()).toLocaleUpperCase('es');
-}
-
-function pauseSummary(session) {
-  const done = session.pausesDone || 0;
-  const skipped = session.pausesSkipped || 0;
-  const postponed = session.pausesPostponed || 0;
-  const parts = [
-    `${done} ${done === 1 ? 'realizada' : 'realizadas'}`,
-    `${skipped} ${skipped === 1 ? 'saltada' : 'saltadas'}`,
-  ];
-  if (postponed > 0) parts.push(`${postponed} ${postponed === 1 ? 'pospuesta' : 'pospuestas'}`);
-  return `Pausas: ${parts.join(' · ')}`;
 }
 
 function renderSessionHistory(sessions) {
@@ -122,13 +113,6 @@ function renderSessionHistory(sessions) {
   }
 }
 
-function scoreDescription(score) {
-  if (score === null) return 'El balance aparecerá al registrar una sesión.';
-  if (score >= 75) return 'Buen ritmo de pausas respecto al tiempo de enfoque registrado.';
-  if (score >= 50) return 'Hay espacio para hacer más de las pausas que te propone el cronómetro.';
-  return 'El cronómetro registró pocas pausas realizadas frente a las oportunidades de esta semana.';
-}
-
 export function renderOverview({
   sessions,
   trackedSessions,
@@ -147,15 +131,19 @@ export function renderOverview({
     ? 'El equilibrio también se entrena.'
     : `Balance semanal: ${currentScore}%`;
   els.healthScore.textContent = currentScore === null ? '—' : `${currentScore}%`;
-  els.healthDescription.textContent = scoreDescription(currentScore);
+  els.healthDescription.textContent = currentScore === null
+    ? 'El balance aparecerá al registrar una sesión.'
+    : `Avisos confirmados esta semana: ${current.completed} de ${current.expected} previstos.`;
   els.weekProgress.textContent = current.sessionCount
-    ? `${focusDuration} de enfoque · ${current.completed} de ${current.expected} pausas realizadas · ${current.skipped} saltadas`
-    : 'Esta semana aún no hay sesiones registradas. El cronómetro contará las pausas realizadas y saltadas.';
+    ? `${focusDuration} de enfoque · ${current.completed} de ${current.expected} pausas confirmadas · ${current.skipped} saltadas${current.unconfirmed ? ` · ${current.unconfirmed} sin confirmar` : ''}`
+    : 'Esta semana aún no hay sesiones registradas. Aquí verás el balance de tus pausas.';
 
   els.totalSessions.textContent = formatNumber(all.sessionCount);
   els.focusTime.textContent = formatDuration(all.durationSec);
   els.completedPauses.textContent = formatNumber(all.completed);
   els.skippedPauses.textContent = formatNumber(all.skipped);
+  els.unconfirmedCard.hidden = all.unconfirmed === 0;
+  els.unconfirmedPauses.textContent = formatNumber(all.unconfirmed);
   els.currentBalance.textContent = currentScore === null ? '—' : `${currentScore}%`;
   els.overallBalance.textContent = overallScore === null ? '—' : `${overallScore}%`;
 
@@ -329,7 +317,7 @@ export function renderAll({ state, sessions, trackingStart, currentWeekKey }) {
     remainingWeeks,
     projectedPauses,
   });
-  renderQuote(currentWeek);
+  renderWeeklyReminder(currentWeek);
   renderCalendar({
     birthDate: state.birthDate,
     lifeExpectancy: state.lifeExpectancy,

@@ -45,7 +45,7 @@
     justify-content: center;
     gap: 8px;
     border: 2px solid currentColor;
-    border-radius: 4px;
+    border-radius: var(--radius-control);
     box-shadow: 3px 3px 0 var(--ink);
     cursor: pointer;
     font-weight: 700;
@@ -69,17 +69,17 @@
 
 .btn-logo {
     padding: 5px 11px 5px 5px;
-    border-color: var(--on-lime);
-    background: var(--lime);
-    color: var(--on-lime);
-    box-shadow: 3px 3px 0 var(--on-lime);
+    border-color: var(--hard-edge);
+    background: var(--lilac);
+    color: var(--on-lilac);
+    box-shadow: 3px 3px 0 var(--hard-edge);
 }
 
 .logo-icon {
     width: 32px;
     height: 32px;
     flex: none;
-    border: 1px solid var(--on-lime);
+    border: 1px solid var(--on-lilac);
     background: #fff;
     object-fit: contain;
 }
@@ -88,10 +88,6 @@
     font-family: var(--font-display);
     font-size: 12px;
     letter-spacing: -.025em;
-}
-
-.logo-word span {
-    color: var(--on-lime-accent);
 }
 
 .nav-edition {
@@ -125,10 +121,10 @@
 .btn-donate {
     min-height: 39px;
     padding: 0 11px;
-    border-color: var(--coral-text);
-    background: var(--coral);
-    color: var(--on-coral);
-    box-shadow: 3px 3px 0 var(--coral-text);
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
     font-size: 11px;
 }
 
@@ -149,14 +145,15 @@
 
 :root[data-theme="dark"] .theme-moon {
     display: block;
+    filter: invert(1);
 }
 
 .btn-close {
     padding: 10px 12px;
-    border-color: var(--coral-text);
-    background: var(--coral);
-    color: var(--on-coral);
-    box-shadow: 3px 3px 0 var(--coral-text);
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
     font-size: 12px;
 }
 
@@ -237,43 +234,29 @@ h1 > span {
     line-height: 1.65;
 }
 
-.weekly-thought {
-    position: relative;
-    width: min(260px, 31%);
-    padding: 17px 0 6px 21px;
+.weekly-reminder {
+    width: min(300px, 36%);
+    padding: 4px 0 4px 16px;
     border-left: 2px solid var(--coral);
-    transform: rotate(-1deg);
 }
 
-.quote-mark {
-    position: absolute;
-    top: -18px;
-    left: 16px;
-    color: var(--coral-text);
-    font-family: Georgia, serif;
-    font-size: 45px;
-    line-height: 1;
+.weekly-reminder p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
 }
 
-.weekly-thought p {
-    position: relative;
-    margin: 0 0 14px;
-    font-family: var(--font-display);
-    font-size: 17px;
-    letter-spacing: -.035em;
-}
-
-.quote-label {
+.weekly-reminder-label {
     color: var(--muted);
     font-family: var(--font-mono);
-    font-size: 8px;
+    font-size: 10px;
     letter-spacing: .1em;
 }
 
 .panel,
 .stat-card {
     border: 1px solid var(--line-strong);
-    border-radius: 5px;
+    border-radius: var(--radius-panel);
     background: var(--surface);
     box-shadow: var(--shadow);
 }
